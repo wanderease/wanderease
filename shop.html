@@ -296,6 +296,9 @@ button{font-family:inherit}
 .bdban .t{font-weight:800;color:var(--red);font-size:13.5px;line-height:1.5}
 .bdban .s{font-size:11.5px;color:#7a5a52;margin-top:3px;line-height:1.55}
 .bar .bdp{display:block;font-size:11.5px;color:var(--red);font-weight:700;margin-bottom:2px}
+.bar .bdp .bds{display:block;font-size:13px;font-weight:800}
+.bar .bdp .bdh{display:block;color:#2f6b3a}
+.bar .bdp .bdtag{font-size:10px;vertical-align:1px}
 .bdg{border:1.5px solid #e8b4ad;border-radius:12px;background:#fffaf9;padding:8px 10px;margin-bottom:10px}
 .bdg .gh{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:var(--red)}
 .bdg .steps{display:flex;gap:4px;margin:7px 0 4px}
@@ -866,14 +869,15 @@ function bdBanners() {
       '<div class="s">適用：' + esc(names) + '｜可與特價併用' + esc(when) + '</div></div>';
   }).join('');
 }
- 
+
+
 function bdProgress(c) {
-  return c.groups.map(function (g) {
-    var t = g.label + ' ' + g.count + ' 件';
-    if (g.tier) t += '，已打 ' + bundleZhe(g.tier.pct) + '・省 $' + g.discount.toLocaleString();
-    if (g.next) t += (g.tier ? '｜再 ' + g.need + ' 件升級 ' : '｜再 ' + g.need + ' 件就打 ') + bundleZhe(g.next.pct);
-    return t;
-  }).join('　');
+  var h = '';
+  if (c.discount > 0) h += '<span class="bds">🎉 組合折扣已省 $' + c.discount.toLocaleString() + '</span>';
+  var best = null;
+  c.groups.forEach(function (g) { if (g.next && (!best || g.need < best.need)) best = g; });
+  if (best) h += '<span class="bdh">再 ' + best.need + ' 件 ' + bdTag(best) + ' 就' + (best.tier ? '升級 ' : '打 ') + bundleZhe(best.next.pct) + '</span>';
+  return h;
 }
 
 
@@ -1195,7 +1199,7 @@ function addCart(k) {
 function barList() {
   var n = cartQty();
   var c = n ? cartCalc() : null, pg = c ? bdProgress(c) : '';
-  return '<div class="bar"><div class="t">' + (pg ? '<span class="bdp">' + esc(pg) + '</span>' : '') +
+  return '<div class="bar"><div class="t">' + (pg ? '<span class="bdp">' + pg + '</span>' : '') +
     (n ? '購物車 ' + n + ' 件' : '尚未選購') +
     '<b>NT$' + cartSum().toLocaleString() + '</b>' +
     (c && c.discount ? ' <s style="color:#aaa;font-size:11.5px">NT$' + cartOrig().toLocaleString() + '</s>' : '') + '</div>' +
