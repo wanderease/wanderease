@@ -863,10 +863,10 @@ function bdWhen(iso) {
  
 function bdBanners() {
   return bundles.map(function (r) {
-    var names = (r.series || []).map(function (k) { return k.split('|').join(' '); }).join('、');
-    var when = (r.start || r.end) ? '｜' + (bdWhen(r.start) || '即日起') + ' ～ ' + (bdWhen(r.end) || '') : '';
+    var when = (r.start || r.end) ? (bdWhen(r.start) || '即日起') + ' ～ ' + (bdWhen(r.end) || '') : '';
     return '<div class="bdban"><div class="t">' + bdTag(r) + ' ' + esc(r.text || ('同一筆訂單 ' + bdTierText(r))) + '</div>' +
-      '<div class="s">適用：' + esc(names) + '｜可與特價併用' + esc(when) + '</div></div>';
+      '<div class="s">商品照片上有「' + esc(r.label || '') + '」的都適用・可與特價併用</div>' +
+      (when ? '<div class="s">' + esc(when) + '</div>' : '') + '</div>';
   }).join('');
 }
 
