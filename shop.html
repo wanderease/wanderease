@@ -379,6 +379,8 @@ var meLoading = false;
 var groups = [];             
 var announcement = '';
 var bundles = [];            
+
+var BD_COLOR = { red: '#a8382f', blue: '#2563eb', green: '#4a6132', orange: '#c2620a', purple: '#7c3aed', pink: '#d0457a' };
 var myOrders = null;         
 var cart = {};               
 var activeBrand = '';        
@@ -844,7 +846,6 @@ function cartCalc() {
     return { key: k, brand: m.brand, series: m.series, price: cart[k].price, qty: cart[k].qty };
   }), rules, Date.now());
 }
-var BD_COLOR = { red: '#a8382f', blue: '#2563eb', green: '#4a6132', orange: '#c2620a', purple: '#7c3aed', pink: '#d0457a' };
 function bdColor(r) { return BD_COLOR[(r && r.color) || 'red'] || (r && r.color) || '#a8382f'; }
 function bdTag(r) { return '<span class="bdtag" style="background:' + bdColor(r) + '">' + esc(r.label || '') + '</span>'; }
 function bdRuleOf(brand, series) {
