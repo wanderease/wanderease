@@ -706,7 +706,7 @@ function svAskBox() {
       h += '<select id="fAsk' + i + '" onchange="setAsk(' + i + ',this.value);svAskTouched()"><option value="">請選擇</option>' +
         (f.options || []).map(function (o) { return '<option value="' + esc(o) + '"' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
     } else {
-      h += '<input id="fAsk' + i + '" maxlength="200" value="' + esc(v) + '" placeholder="' + esc(f.hint || '請輸入') + '" oninput="setAsk(' + i + ',this.value);svAskTouched()">';
+      h += '<input id="fAsk' + i + '" maxlength="1000" value="' + esc(v) + '" placeholder="' + esc(f.hint || '請輸入') + '" oninput="setAsk(' + i + ',this.value);svAskTouched()">';
     }
     h += '</div>';
   });
@@ -2668,7 +2668,7 @@ function view2() {
             return '<option value="' + esc(o) + '"' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>';
           }).join('') + '</select>';
       } else {
-        h += '<input id="fAsk' + i + '"' + dis + ' maxlength="200" value="' + esc(v) + '"' +
+        h += '<input id="fAsk' + i + '"' + dis + ' maxlength="1000" value="' + esc(v) + '"' +
           ' placeholder="' + esc(f.hint || '請輸入') + '"' +
           ' oninput="setAsk(' + i + ',this.value)">';
       }
@@ -2884,9 +2884,7 @@ function setAsk(i, v) {
 }
 
 function askClean(v) {
-  return String(v == null ? '' : v).replace(/[\r\n\t]+/g, ' ').trim()
-    .replace(/</g, '＜').replace(/>/g, '＞').replace(/"/g, '＂').replace(/'/g, '＇').replace(/`/g, '｀')
-    .slice(0, 200);
+  return String(v == null ? '' : v).replace(/[\r\n\t]+/g, ' ').trim().slice(0, 1000);
 }
 
 
