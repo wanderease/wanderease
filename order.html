@@ -66,6 +66,9 @@ body{
 .due{display:inline-block;font-size:12px;background:var(--ink);color:#fff;padding:3px 11px;border-radius:99px}
 .due.closed{background:#a89a8c}
 .about{margin:0 18px 16px;font-size:13.5px;color:#4a4038;white-space:pre-wrap;line-height:1.75}
+.qprize{margin:0 18px 16px;background:#fff;border-radius:12px;padding:12px 14px;font-size:13.5px;color:#4a4038}
+.qprize .qpt{font-weight:700;color:#795238;margin-bottom:4px}
+.qprize ul{margin:0;padding-left:20px;line-height:1.9}
 
 .prod{margin:0 18px 16px;background:var(--white);border:1px solid var(--line);
       border-radius:16px;overflow:hidden;padding-bottom:15px}
@@ -161,6 +164,21 @@ h3{font-size:12.5px;color:var(--mute);font-weight:700;margin:15px 0 7px}
 .stp span{width:28px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
  
 .svm{margin:0 18px 14px;background:#fffaf2;border:2px solid #b07a3e;border-radius:14px;padding:13px 14px}
+ 
+.qn{margin:0 18px 12px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+.qn h4{font-size:15px;font-weight:800;margin:0 0 9px;line-height:1.5}
+.qn h4 .rq{font-size:11px;font-weight:400;color:#fff;background:var(--brown);border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.qn .qimg{width:100%;border-radius:10px;margin:0 0 9px;display:block}
+.qn .op{display:flex;align-items:center;gap:9px;padding:7px 0;font-size:14px;cursor:pointer}
+.qn .op input{width:17px;height:17px;accent-color:var(--brown);flex:none}
+.qn .op img{width:54px;height:54px;object-fit:cover;border-radius:8px;flex:none}
+.qn .oth{margin:2px 0 4px 26px}
+.qn textarea,.qn input[type=text],.qn select{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;background:#fbf9f6;font-family:inherit}
+.qn textarea{min-height:84px}
+.qn .stars{display:flex;gap:6px}
+.qn .stars button{border:0;background:none;font-size:28px;line-height:1;color:#d9cbb8;padding:0;cursor:pointer}
+.qn .stars button.on{color:#c48a3a}
+.qnbar{margin:0 18px 12px;background:#f3efe9;border:1px solid #e0d3c2;border-radius:12px;padding:10px 13px;font-size:13px;color:#6b4f38;line-height:1.7}
 .svm h4{font-size:14.5px;font-weight:800;margin:0 0 6px;color:#6b4423}
 .svm p{font-size:13px;color:#5b4d40;line-height:1.7;margin:0 0 4px}
 .svm .est{color:#96560a;font-weight:700}
@@ -692,6 +710,8 @@ var survey = null, svDone = false, svJumped = false;
 
 var SV = false, svm = null, svmFailed = false, svmDone = false, svmLast = null;
 
+var QN = false, qnAns = {}, qnAt = 0, qnLoaded = false, qnFailed = false, qnSent = false, qnTouched = false;
+
 var svmExtras = '';
 function svAskPrefill() {
   if (!svmExtras) return;
@@ -888,6 +908,158 @@ function svmBar() {
   return h + '</div>';
 }
 
+
+
+
+function qnSet(id, v) { qnAns[id] = v; qnTouched = true; }
+function qnPick(id, v, multi, on) {
+  if (!multi) { qnSet(id, v); draw(); return; }
+  var a = Array.isArray(qnAns[id]) ? qnAns[id].slice() : [];
+  var k = a.indexOf(v);
+  if (on && k < 0) a.push(v);
+  if (!on && k >= 0) a.splice(k, 1);
+  qnSet(id, a);
+}
+function qnOtherOf(v) { return typeof v === 'string' && v.indexOf('其他：') === 0 ? v.slice(3) : null; }
+function qnOtherPick(id, multi, on) {
+  var el = document.getElementById('qo_' + id), t = el ? el.value : '';
+  if (!multi) { qnSet(id, '其他：' + t); draw(); return; }
+  var a = (Array.isArray(qnAns[id]) ? qnAns[id] : []).filter(function (x) { return qnOtherOf(x) === null; });
+  if (on) a.push('其他：' + t);
+  qnSet(id, a); draw();
+}
+function qnOtherText(id, multi, t) {
+  if (!multi) { qnSet(id, '其他：' + t); return; }
+  var a = (Array.isArray(qnAns[id]) ? qnAns[id] : []).filter(function (x) { return qnOtherOf(x) === null; });
+  a.push('其他：' + t);
+  qnSet(id, a);
+}
+function qnCard(q, i) {
+  var v = qnAns[q.id];
+  var h = '<div class="qn"><h4>' + (i + 1) + '. ' + askLinkify(esc(q.label)) + (q.req ? '<span class="rq">必填</span>' : '') + '</h4>';
+  if (q.img) h += '<img class="qimg" src="' + esc(q.img) + '" alt="" loading="lazy">';
+  if (q.t === 'single' || q.t === 'multi') {
+    var multi = q.t === 'multi', arr = multi ? (Array.isArray(v) ? v : []) : [v];
+    (q.opts || []).forEach(function (o) {
+      var on = arr.indexOf(o.v) >= 0;
+      h += '<label class="op"><input type="' + (multi ? 'checkbox' : 'radio') + '" name="qn_' + q.id + '"' + (on ? ' checked' : '') +
+        ' onchange="qnPick(\'' + q.id + '\',' + esc(JSON.stringify(o.v)) + ',' + multi + ',this.checked)">' +
+        (o.img ? '<img src="' + esc(o.img) + '" alt="" loading="lazy">' : '') + '<span>' + esc(o.v) + '</span></label>';
+    });
+    if (q.other) {
+      var ot = null;
+      arr.forEach(function (x) { var t = qnOtherOf(x); if (t !== null) ot = t; });
+      h += '<label class="op"><input type="' + (multi ? 'checkbox' : 'radio') + '" name="qn_' + q.id + '"' + (ot !== null ? ' checked' : '') +
+        ' onchange="qnOtherPick(\'' + q.id + '\',' + multi + ',this.checked)"><span>其他（請填寫）</span></label>';
+      if (ot !== null) h += '<div class="oth"><input type="text" id="qo_' + q.id + '" maxlength="200" value="' + esc(ot) + '" placeholder="請填寫"' +
+        ' oninput="qnOtherText(\'' + q.id + '\',' + multi + ',this.value)"></div>';
+    }
+  } else if (q.t === 'select') {
+    h += '<select onchange="qnSet(\'' + q.id + '\',this.value)"><option value="">請選擇</option>' + (q.opts || []).map(function (o) {
+      return '<option' + (v === o.v ? ' selected' : '') + '>' + esc(o.v) + '</option>';
+    }).join('') + '</select>';
+  } else if (q.t === 'rate') {
+    h += '<div class="stars">' + [1, 2, 3, 4, 5].map(function (n) {
+      return '<button type="button" class="' + (Number(v) >= n ? 'on' : '') + '" aria-label="' + n + ' 分" onclick="qnSet(\'' + q.id + '\',' + n + ');draw()">★</button>';
+    }).join('') + '</div>';
+  } else if (q.t === 'long') {
+    h += '<textarea maxlength="2000" placeholder="' + (q.req ? '必填' : '選填') + '" oninput="qnSet(\'' + q.id + '\',this.value)">' + esc(v || '') + '</textarea>';
+  } else {
+    h += '<input type="text" maxlength="200" placeholder="' + (q.req ? '必填' : '選填') + '" value="' + esc(v || '') + '" oninput="qnSet(\'' + q.id + '\',this.value)">';
+  }
+  return h + '</div>';
+}
+function qnMissing() {
+  return (C.qs || []).filter(function (q) {
+    if (!q.req) return false;
+    var v = qnAns[q.id];
+    if (Array.isArray(v)) return !v.filter(function (x) { var t = qnOtherOf(x); return t === null ? !!x : !!t.trim(); }).length;
+    var t = qnOtherOf(v);
+    return v == null || String(v).trim() === '' || (t !== null && !t.trim());
+  }).map(function (q) { return q.label; });
+}
+function qnView() {
+  var closed = isClosed();
+  var h = '<div class="crumb"><a href="/c"><i class="bi bi-chevron-left"></i> 開團預購</a></div>';
+  if (C.cover && !C.hideCover) h += '<img class="cover" src="' + esc(C.cover) + '" alt="">';
+  h += '<div class="hd"><div class="bd">' + esc(C.brand) + '</div><h1>' + esc(C.name) + '</h1>' +
+    '<span class="due' + (closed ? ' closed' : '') + '">' + (closed ? '已於 ' + fmtDue(C.due) + ' 截止' : '填寫至 ' + fmtDue(C.due)) + '</span></div>';
+  if (C.about) h += '<div class="about">' + esc(C.about) + '</div>';
+  
+  if (C.prize && C.prize.length) h += '<div class="qprize"><div class="qpt"><i class="bi bi-gift"></i> 獎項內容</div><ul>' +
+    C.prize.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+  if (qnSent) {
+    return h + '<div class="done"><div class="ic"><i class="bi bi-check-circle-fill"></i></div><h2>問卷已送出</h2>' +
+      '<p>謝謝你的填寫！<br>截止前可以回來修改，以最後一次送出為準。</p></div>' +
+      '<div class="bar"><button class="ghost" onclick="location.href=\'/\'">回首頁</button><div class="t">　<b></b></div>' +
+      '<button onclick="qnSent=false;draw(true)">修改答案</button></div>';
+  }
+  if (!me || !me.uid) {
+    return h + '<div class="gate"><div class="ic"><i class="bi bi-chat-dots-fill"></i></div><h4>請先登入 LINE</h4>' +
+      '<p>每個 LINE 帳號填一份，<br>請先登入後再填寫。</p><button class="btn" onclick="doLogin()">使用 LINE 登入</button></div>';
+  }
+  if (qnAt) h += '<div class="qnbar">你在 ' + esc(fmtWhen(new Date(qnAt).toISOString()) || '') + ' 填過這份問卷，下面是你上次的答案。截止前可以修改後重新送出。</div>';
+  if (qnFailed) h += '<div class="qnbar" style="color:#b42318">讀取你上次的答案失敗，請重新整理頁面再試一次。</div>';
+  h += '<div class="step">' + svmIdBox() + '</div>';
+  (C.qs || []).forEach(function (q, i) { h += qnCard(q, i); });
+  var cfs = (C.confirms || []).filter(Boolean);
+  if (cfs.length) {
+    h += '<div class="confirms"><h4>請逐項確認</h4>';
+    cfs.forEach(function (x, i) {
+      var on = !!confirmAt[x];
+      h += '<label class="cf' + (on ? ' on' : '') + '"><input type="checkbox"' + (on ? ' checked' : '') +
+        ' onchange="setConfirm(' + i + ',this.checked)"><span>' + esc(x) + '</span></label>';
+    });
+    h += '</div>';
+  }
+  if (C.notice) {
+    h += '<div class="qn"><h4>抽獎須知</h4><div class="note" style="margin:0 0 10px">' + esc(C.notice) + '</div>' +
+      '<label class="agree" style="margin:0"><input type="checkbox" id="fAgree"' + (agreed ? ' checked' : '') +
+      ' onchange="setAgree(this.checked)"><span>我已閱讀並同意抽獎須知</span></label></div>';
+  }
+  var ready = !meLoading && qnLoaded && !qnFailed;
+  h += '<div class="bar"><button class="ghost" onclick="location.href=\'/\'">回首頁</button><div class="t">共 ' + (C.qs || []).length + ' 題<b>　</b></div>' +
+    '<button' + (ready && !closed && !notStarted() ? '' : ' disabled') + ' onclick="qnSubmit()">' +
+    (closed ? '已截止' : (notStarted() ? '預覽中・尚未開放' : (ready ? (qnAt ? '更新答案' : '送出問卷') : '讀取中…'))) + '</button></div>';
+  return h;
+}
+function qnSubmit() {
+  if (isClosed()) { alert('這份問卷已經截止了。'); dueReached(); return; }
+  var uid = (me && me.uid) || null;
+  try { uid = uid || localStorage.getItem('we_uid'); } catch (e) {}
+  if (!uid) { alert('請先登入 LINE 再填寫。'); draw(); return; }
+  var name = String((document.getElementById('fName') || {}).value || '').trim();
+  var phone = String((document.getElementById('fPhone') || {}).value || '').trim();
+  var mail = String((document.getElementById('fMail') || {}).value || '').trim();
+  if (!name) { alert('請填社群暱稱。'); return; }
+  if (!/^09\d{8}$/.test(phone)) { alert('手機號碼要 09 開頭共 10 碼。'); return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { alert('請填正確的電子信箱。'); return; }
+  var miss = qnMissing();
+  if (miss.length) { alert('還沒回答：\n' + miss.join('\n')); return; }
+  var cfs = (C.confirms || []).filter(Boolean);
+  if (cfs.some(function (x) { return !confirmAt[x]; })) { alert('還有確認事項未勾選。'); return; }
+  if (C.notice && !agreed) { alert('請先勾選同意抽獎須知。'); return; }
+  var btns = document.querySelectorAll('.bar button');
+  try { btns.forEach(function (b) { b.disabled = true; }); } catch (e) {}
+  var payload = { campaign: C.id, lineUid: uid, name: name, phone: phone, email: mail, last5: '', qnr: true, answers: qnAns };
+  var unsure = function () { alert('網路不穩，不確定有沒有送出成功。\n請重新整理頁面看看上方有沒有「你填過這份問卷」；沒有的話再送一次就好（重送不會重複）。'); draw(); };
+  fetch(SUBMIT_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ action: 'campaignSubmit', payload: JSON.stringify(payload) }) })
+    .then(function (r) { return r.text(); })
+    .then(function (raw) {
+      var d; try { d = JSON.parse(raw); } catch (e) { unsure(); return; }
+      if (d && d.status === 'SUCCESS') {
+        qnAt = (d.data && d.data.at) || Date.now(); qnSent = true; qnTouched = false;
+        if (d.data && d.data.ans) qnAns = d.data.ans;
+        draw(true);
+        return;
+      }
+      if (d && d.message) { alert('送出失敗：' + d.message); draw(); return; }
+      unsure();
+    })
+    .catch(unsure);
+}
+
 function svmIdBox() {
   var dis = meLoading ? ' disabled' : '';
   var bound = !!(me && me.bound && me.name);
@@ -896,7 +1068,8 @@ function svmIdBox() {
       ? '<div class="lead"><span class="ld"></span> 讀取你的會員資料中…</div>'
       : (me.bound
         ? '<div class="lead">已帶入你的會員資料，如有變更請直接修改。</div>'
-        : '<div class="lead first">第一次登記嗎？請協助填寫資訊，成團時才能通知你，下次開始會自動帶入哦~</div>')) +
+        : (QN ? '<div class="lead first">第一次填寫嗎？請填寫你的資料，抽獎結果會用這份資料聯絡你。</div>'
+          : '<div class="lead first">第一次登記嗎？請協助填寫資訊，成團時才能通知你，下次開始會自動帶入哦~</div>'))) +
     '<div class="fld">' +
     (bound && !nameEditing
       ? '<label class="row"><span>社群名稱 <b>*</b></span>' +
@@ -1678,6 +1851,7 @@ function boot(d) {
       return;
     }
     SV = !!C && C.mode === '意願調查';
+    QN = !!C && C.mode === '問卷調查';
     if (!C) {
       document.getElementById('root').innerHTML =
         '<div class="empty"><i class="bi bi-search" style="font-size:30px;display:block;margin-bottom:10px"></i>' +
@@ -1696,7 +1870,7 @@ function boot(d) {
     
     
     
-    if (!SV) try {
+    if (!SV && !QN) try {
       var idx = JSON.parse(sessionStorage.getItem('we_ordered_idx') || 'null');
       if (idx && (idx.codes || []).indexOf(CODE) >= 0) {
         ordered = { partial: true, items: [] };
@@ -1859,6 +2033,11 @@ function boot(d) {
         if (d.mine) { svm = d.mine.items || []; svmFailed = !!d.mine.failed; svmDone = false; svmExtras = d.mine.extras || ''; svAskPrefill(); }
         else if (SV) svmFailed = true;
         
+        if (QN) {
+          qnLoaded = true; qnFailed = !!d.qnrFailed;
+          if (d.qnr && d.qnr.ans && !qnTouched) { qnAns = d.qnr.ans; qnAt = d.qnr.at || 0; }
+        }
+        
         
         
         if (d.ordered && d.ordered.adminOnly) { adminAdded = d.ordered; ordered = null; }
@@ -1957,6 +2136,12 @@ function draw(toTop) {
   }
   if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
 
+  if (QN) {
+    document.getElementById('root').innerHTML = qnView();
+    restoreForm(form);
+    if (toTop) window.scrollTo(0, 0); else window.scrollTo(0, y);
+    return;
+  }
   document.getElementById('root').innerHTML = SV
     ? (step === 1 ? view1() : (step === 2 ? svView2() : svView3()))
     : ((ordered && step === 2) ? view1()
