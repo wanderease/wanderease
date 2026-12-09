@@ -178,6 +178,12 @@ h3{font-size:12.5px;color:var(--mute);font-weight:700;margin:15px 0 7px}
 .qn .stars{display:flex;gap:6px}
 .qn .stars button{border:0;background:none;font-size:28px;line-height:1;color:#d9cbb8;padding:0;cursor:pointer}
 .qn .stars button.on{color:#c48a3a}
+.qn .qlbl{font-size:12.5px;color:#6b5a4c;margin:8px 0 3px}
+.qship-tip{background:#fbf6ef;border-radius:8px;padding:7px 10px;font-size:12.5px;color:#6b4a33;line-height:1.6}
+.qship-tip2{font-size:11.5px;color:#8a7a6d;margin-top:3px}
+.qship-row{display:flex;gap:8px;align-items:center}
+.qship-row input{flex:1}
+.qship-map{flex:none;border:1px solid var(--brown);color:var(--brown);background:#fff;border-radius:10px;padding:7px 10px;font-size:13px;white-space:nowrap}
 .qnbar{margin:0 18px 12px;background:#f3efe9;border:1px solid #e0d3c2;border-radius:12px;padding:10px 13px;font-size:13px;color:#6b4f38;line-height:1.7}
 .svm h4{font-size:14.5px;font-weight:800;margin:0 0 6px;color:#6b4423}
 .svm p{font-size:13px;color:#5b4d40;line-height:1.7;margin:0 0 4px}
@@ -969,10 +975,32 @@ function qnCard(q, i) {
   }
   return h + '</div>';
 }
+ 
+function qnShipCard(q) {
+  if (!qnAns[q.id] && me && me.ship711) qnAns[q.id] = { store: me.ship711.store || '', storeName: me.ship711.storeName || '', name: me.ship711.name || '', phone: me.ship711.phone || '' };
+  var v = qnAns[q.id] || {};
+  var pre = !!(me && me.ship711) && !qnAt;
+  var inp = function (k, ph, mode) {
+    return '<input type="text" maxlength="' + (k === 'storeName' ? 40 : 30) + '"' + (mode ? ' inputmode="' + mode + '"' : '') + ' placeholder="' + ph + '" value="' + esc(v[k] || '') + '" oninput="qnShipSet(\'' + q.id + '\',\'' + k + '\',this.value)">';
+  };
+  return '<div class="qn"><h4><i class="bi bi-box-seam"></i> 收件資料' + (q.req ? '<span class="rq">必填</span>' : '') + '</h4>' +
+    '<div class="qship-tip">中獎的話會用 7-11 店到店寄到這裡。' + (pre ? '已帶入你上次存的收件資料，請確認是否正確。' : '') + '</div>' +
+    '<div class="qlbl">7-11 店號</div><div class="qship-row">' + inp('store', '例：123456', 'numeric') +
+    '<button type="button" class="qship-map" onclick="window.open(\'https://emap.pcsc.com.tw/\',\'_blank\')"><i class="bi bi-search"></i> 門市查詢</button></div>' +
+    '<div class="qship-tip2">在門市查詢找到門市後，把店號和店名填回來</div>' +
+    '<div class="qlbl">7-11 店名</div>' + inp('storeName', '例：花園門市') +
+    '<div class="qlbl">收件人姓名</div>' + inp('name', '店員會查證件，請填全名') +
+    '<div class="qlbl">收件手機</div>' + inp('phone', '09xxxxxxxx', 'numeric') + '</div>';
+}
+function qnShipSet(id, k, val) {
+  var o = qnAns[id] && typeof qnAns[id] === 'object' ? qnAns[id] : {};
+  o[k] = val; qnAns[id] = o; qnTouched = true;
+}
 function qnMissing() {
   return (C.qs || []).filter(function (q) {
     if (!q.req) return false;
     var v = qnAns[q.id];
+    if (q.t === 'ship') return !(v && v.store && v.storeName && v.name && v.phone);
     if (Array.isArray(v)) return !v.filter(function (x) { var t = qnOtherOf(x); return t === null ? !!x : !!t.trim(); }).length;
     var t = qnOtherOf(v);
     return v == null || String(v).trim() === '' || (t !== null && !t.trim());
@@ -1001,7 +1029,9 @@ function qnView() {
   if (qnAt) h += '<div class="qnbar">你在 ' + esc(fmtWhen(new Date(qnAt).toISOString()) || '') + ' 填過這份問卷，下面是你上次的答案。截止前可以修改後重新送出。</div>';
   if (qnFailed) h += '<div class="qnbar" style="color:#b42318">讀取你上次的答案失敗，請重新整理頁面再試一次。</div>';
   h += '<div class="step">' + svmIdBox() + '</div>';
-  (C.qs || []).forEach(function (q, i) { h += qnCard(q, i); });
+  var qsN = (C.qs || []).filter(function (q) { return q.t !== 'ship'; });
+  qsN.forEach(function (q, i) { h += qnCard(q, i); });
+  (C.qs || []).forEach(function (q) { if (q.t === 'ship') h += qnShipCard(q); });
   var cfs = (C.confirms || []).filter(Boolean);
   if (cfs.length) {
     h += '<div class="confirms"><h4>請逐項確認</h4>';
@@ -1018,7 +1048,7 @@ function qnView() {
       ' onchange="setAgree(this.checked)"><span>我已閱讀並同意抽獎須知</span></label></div>';
   }
   var ready = !meLoading && qnLoaded && !qnFailed;
-  h += '<div class="bar"><button class="ghost" onclick="location.href=\'/\'">回首頁</button><div class="t">共 ' + (C.qs || []).length + ' 題<b>　</b></div>' +
+  h += '<div class="bar"><button class="ghost" onclick="location.href=\'/\'">回首頁</button><div class="t">共 ' + qsN.length + ' 題<b>　</b></div>' +
     '<button' + (ready && !closed && !notStarted() ? '' : ' disabled') + ' onclick="qnSubmit()">' +
     (closed ? '已截止' : (notStarted() ? '預覽中・尚未開放' : (ready ? (qnAt ? '更新答案' : '送出問卷') : '讀取中…'))) + '</button></div>';
   return h;
@@ -1036,6 +1066,13 @@ function qnSubmit() {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { alert('請填正確的電子信箱。'); return; }
   var miss = qnMissing();
   if (miss.length) { alert('還沒回答：\n' + miss.join('\n')); return; }
+  var sq = (C.qs || []).filter(function (q) { return q.t === 'ship'; })[0];
+  var sv = sq && qnAns[sq.id];
+  if (sv && (sv.store || sv.storeName || sv.name || sv.phone)) {
+    if (!(sv.store && sv.storeName && sv.name && sv.phone)) { alert('收件資料請完整填寫店號、店名、收件人和手機。'); return; }
+    if (!/^\d{6}$/.test(String(sv.store).replace(/\s/g, ''))) { alert('7-11 店號是 6 位數字。'); return; }
+    if (!/^09\d{8}$/.test(String(sv.phone).replace(/[\s-]/g, ''))) { alert('收件手機要 09 開頭共 10 碼。'); return; }
+  }
   var cfs = (C.confirms || []).filter(Boolean);
   if (cfs.some(function (x) { return !confirmAt[x]; })) { alert('還有確認事項未勾選。'); return; }
   if (C.notice && !agreed) { alert('請先勾選同意抽獎須知。'); return; }
@@ -2015,6 +2052,7 @@ function boot(d) {
           if (d.me.name) me.name = d.me.name;
           me.phone = d.me.phone || '';
           me.email = d.me.email || '';
+          me.ship711 = d.me.ship711 || null;
           try { sessionStorage.setItem('we_me', JSON.stringify(me)); } catch (e) {}
         }
         
