@@ -53,6 +53,21 @@ textarea{width:100%;border:1px solid #d6d9e0;border-radius:8px;padding:8px;font:
 .sup .h{color:var(--sub);font-size:12px}
 .chk{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:10px 0;line-height:1.5}
 .chk input{margin-top:3px;width:17px;height:17px}
+.box{border-radius:14px;padding:10px 12px 12px;margin:14px 0}
+.box .row:last-of-type{border-bottom:0}
+.box.have{background:#eef7f1;border:1px solid #cfe7d8}
+.box.want{background:#eef3fd;border:1px solid #cfdcf7}
+.box.info{background:#fafafb;border:1px solid var(--line)}
+.box .row{border-bottom-color:rgba(0,0,0,.06)}
+.box .row.on b{color:var(--ink);font-size:16px}
+.box .row.on > span{font-weight:700}
+.boxh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.badge{font-size:13px;font-weight:700;color:#fff;border-radius:8px;padding:3px 10px}
+.have .badge{background:#2e8b57}.want .badge{background:#3b6fd6}.info .badge{background:#556}
+.boxt{font-size:12.5px;color:var(--sub)}
+.boxn{margin-left:auto;font-size:13px;font-weight:700;color:#445}
+.fld{margin-top:8px}.fld label{display:block;font-size:12.5px;color:#556;margin-bottom:3px;font-weight:700}
+.fld input{width:100%;max-width:none}
 .rules{background:#f7f8fa;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.75;color:#445}
 .rules li{margin-bottom:3px}
 .empty{text-align:center;color:var(--sub);font-size:13.5px;padding:28px 10px;line-height:1.7}
@@ -182,34 +197,32 @@ function regHtml(){
   var h = "";
   if (D.cfg.img) h += '<img src="' + esc(D.cfg.img) + '" alt="" style="width:100%;border-radius:12px;margin-bottom:10px;display:block">';
   if (D.cfg.intro) h += '<div class="rules" style="margin-bottom:6px"><b>怎麼交換</b><br>' + multi(fill(D.cfg.intro)) + '</div>';
-  h += '<div class="sec">我有（可以換出去的）</div>';
-  D.cfg.colors.forEach(function(c){
-    var n = F.have[c.k] || 0, lock = L.give[c.k] || 0;
-    h += '<div class="row"><span>' + cn(c.k) + (lock ? ' <span class="hint">（' + lock + ' 盒接洽中）</span>' : '') + '</span><div class="stp">' +
-      '<button onclick="st(\'have\',\'' + c.k + '\',-1)"' + (n <= lock ? " disabled" : "") + '>−</button><b>' + n + '</b>' +
-      '<button onclick="st(\'have\',\'' + c.k + '\',1)"' + (F.want[c.k] ? " disabled" : "") + '>＋</button></div></div>';
-  });
-  h += '<div class="sec">我想要（每款最多要幾盒）</div>';
-  D.cfg.colors.forEach(function(c){
-    var n = F.want[c.k] || 0, lock = L.get[c.k] || 0;
-    h += '<div class="row"><span>' + cn(c.k) + (lock ? ' <span class="hint">（' + lock + ' 盒接洽中）</span>' : '') + '</span><div class="stp">' +
-      '<button onclick="st(\'want\',\'' + c.k + '\',-1)"' + (n <= lock ? " disabled" : "") + '>−</button><b>' + n + '</b>' +
-      '<button onclick="st(\'want\',\'' + c.k + '\',1)"' + (F.have[c.k] ? " disabled" : "") + '>＋</button></div></div>';
-  });
   var hs = sum(F.have), ws = sum(F.want);
-  h += '<div class="hint">最多換 <b>' + hs + '</b> 盒（＝我有的總數）。想要的可以填得比較多，代表這幾款你都可以接受，系統不會讓你換超過 ' + hs + ' 盒。' +
-    (hs && ws < hs ? '<br><span style="color:var(--warn)">你想要的加起來只有 ' + ws + ' 盒，最多只會換到 ' + ws + ' 盒。</span>' : '') + '</div>';
-  h += '<div class="sec">聯絡方式（只給你同意交換的人看，至少填一個）</div>' +
-    inp("IG", "ig", "例如 mina_ww") + inp("Threads", "th", "例如 mina_ww") + inp("LINE ID", "line", "LINE ID（不是電話）") +
-    '<div class="sec">暱稱（列表上顯示的名字）</div>' + inp("暱稱", "nick", "最多 12 個字");
-  h += '<label class="chk"><input type="checkbox" ' + (F.only_buyer ? "checked" : "") + ' onchange="FORM.only_buyer=this.checked">' +
-    '<span>只接受在WanderEase購買過商品的人邀請<br><span class="hint" style="margin:0">勾了之後，沒有購買紀錄的人在清單上看不到你，也不能邀請你；你自己還是可以邀請任何人。</span></span></label>';
+  function rowsOf(w, lockMap, other){
+    return D.cfg.colors.map(function(c){
+      var n = F[w][c.k] || 0, lock = lockMap[c.k] || 0;
+      return '<div class="row' + (n ? " on" : "") + '"><span>' + cn(c.k) + (lock ? ' <span class="hint">（' + lock + ' 盒接洽中）</span>' : '') + '</span><div class="stp">' +
+        '<button onclick="st(\'' + w + '\',\'' + c.k + '\',-1)"' + (n <= lock ? " disabled" : "") + '>−</button><b>' + n + '</b>' +
+        '<button onclick="st(\'' + w + '\',\'' + c.k + '\',1)"' + (F[other][c.k] ? " disabled" : "") + '>＋</button></div></div>';
+    }).join("");
+  }
+  h += '<div class="box have"><div class="boxh"><span class="badge">我有</span><span class="boxt">可以換出去的</span><span class="boxn">共 ' + hs + ' 盒</span></div>' + rowsOf("have", L.give, "want") + '</div>';
+  h += '<div class="box want"><div class="boxh"><span class="badge">我想要</span><span class="boxt">每款最多要幾盒</span><span class="boxn">共 ' + ws + ' 盒</span></div>' + rowsOf("want", L.get, "have") +
+    '<div class="hint" style="margin-top:8px">最多換 <b>' + hs + '</b> 盒（＝我有的總數）。想要的可以填得比較多，代表這幾款你都可以接受，系統不會讓你換超過 ' + hs + ' 盒。' +
+    (hs && ws < hs ? '<br><span style="color:var(--warn)">你想要的加起來只有 ' + ws + ' 盒，最多只會換到 ' + ws + ' 盒。</span>' : '') + '</div></div>';
+  h += '<div class="box info"><div class="boxh"><span class="badge">聯絡方式</span><span class="boxt">至少填一個</span></div>' +
+    '<div class="hint" style="margin:0 0 8px">🔒 只有你同意交換的人看得到</div>' +
+    fld("IG", "ig", "例如 mina_ww") + fld("Threads", "th", "例如 mina_ww") + fld("LINE ID", "line", "LINE ID（不是電話）") + '</div>';
+  h += '<div class="box info"><div class="boxh"><span class="badge">暱稱</span><span class="boxt">清單上別人看到的名字</span></div>' + fld("", "nick", "最多 12 個字") + '</div>';
+  h += '<div class="box info"><label class="chk" style="margin:0"><input type="checkbox" ' + (F.only_buyer ? "checked" : "") + ' onchange="FORM.only_buyer=this.checked">' +
+    '<span>只接受在WanderEase購買過商品的人邀請<br><span class="hint" style="margin:0">勾了之後，沒有購買紀錄的人在清單上看不到你，也不能邀請你；你自己還是可以邀請任何人。</span></span></label></div>';
   h += rulesHtml();
   if (fresh) h += '<label class="chk"><input type="checkbox" ' + (F.agree ? "checked" : "") + ' onchange="FORM.agree=this.checked"><span>我已閱讀並同意上面的規則</span></label>';
   h += '<div id="regErr"></div><button class="btn block" onclick="save()">' + (fresh ? "送出登記" : "儲存") + '</button>';
   h += '<div class="hint">接洽中的那一盒會先鎖住；雙方都按「成交」後自動從登記扣掉。之後有新的盒子隨時可以回來加。</div>';
   return h;
 }
+function fld(lbl, k, ph){ return '<div class="fld">' + (lbl ? '<label>' + lbl + '</label>' : '') + '<input type="text" value="' + esc(FORM[k]) + '" placeholder="' + esc(ph) + '" oninput="FORM.' + k + '=this.value"></div>'; }
 function inp(lbl, k, ph){ return '<div class="row"><span>' + lbl + '</span><input type="text" value="' + esc(FORM[k]) + '" placeholder="' + esc(ph) + '" oninput="FORM.' + k + '=this.value"></div>'; }
 function rulesHtml(){
   var rs = (D.cfg.rules || []).slice();
