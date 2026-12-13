@@ -97,7 +97,9 @@ var K = new URLSearchParams(location.search).get("k") || "";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return "&#" + c.charCodeAt(0) + ";"; }); }
 function col(k){ var c = (D && D.cfg.colors || []).filter(function(x){ return x.k === k; })[0]; return c || { k: k, name: k, hex: "#ccc" }; }
-function cn(k){ var c = col(k); return '<i class="sw" style="background:' + esc(c.hex) + '"></i>' + esc(c.name); }
+function cn(k){ var c = col(k); return (c.img ? '<img src="' + esc(c.img) + '" alt="" style="width:22px;height:22px;border-radius:5px;object-fit:cover;vertical-align:-6px;margin-right:4px;border:1px solid rgba(0,0,0,.12)">' : '<i class="sw" style="background:' + esc(c.hex) + '"></i>') + esc(c.name); }
+function fill(t){ var l = D.lim || {}; return String(t).replace(/\{回覆小時\}/g, l.reply).replace(/\{聯絡天數\}/g, l.contact).replace(/\{回報天數\}/g, l.report).replace(/\{上限\}/g, l.cap); }
+function multi(t){ return esc(t).replace(/\n/g, "<br>"); }
 function buyerTag(b){ return b ? '<span class="tag y">在WanderEase購買過商品</span>' : '<span class="tag">未在WanderEase購買過商品</span>'; }
 
 async function api(action, extra){
@@ -146,7 +148,8 @@ function setData(d, first){
   if (d.banned) { document.getElementById("tabs").style.display = "none"; fatal("這個帳號已停用交換功能，有問題請聯繫 WanderEase 客服"); return; }
   if (d.cfg.state === "closed") { document.getElementById("tabs").style.display = "none"; document.getElementById("bd").innerHTML = '<div class="empty">盲盒交換目前沒有開放<br>開放時會在 LINE 群組公告</div>'; return; }
   document.getElementById("tabs").style.display = "flex";
-  document.getElementById("nonote").style.display = "block";
+  var nn = document.getElementById("nonote");
+  nn.textContent = fill(d.cfg.notice || ""); nn.style.display = d.cfg.notice ? "block" : "none";
   document.getElementById("testbar").style.display = d.cfg.test ? "block" : "none";
   if (!d.me || d.me.fresh) T = "reg";
   document.getElementById("todo").innerHTML = d.todo ? '<span class="dot">' + d.todo + '</span>' : "";
@@ -173,7 +176,8 @@ function sum(o){ var n = 0; Object.keys(o).forEach(function(k){ n += Number(o[k]
 function regHtml(){
   var F = form(), L = D.locks || { give: {}, get: {} }, fresh = !D.me || D.me.fresh;
   var h = "";
-  if (fresh) h += '<div class="rules" style="margin-bottom:6px"><b>怎麼交換</b><br>登記你有的款和想要的款 → 系統幫你找配對 → 提出交換、對方接受後互相看到聯絡方式 → 雙方自己談好寄送或面交，按「成交」就完成。</div>';
+  if (D.cfg.img) h += '<img src="' + esc(D.cfg.img) + '" alt="" style="width:100%;border-radius:12px;margin-bottom:10px;display:block">';
+  if (D.cfg.intro) h += '<div class="rules" style="margin-bottom:6px"><b>怎麼交換</b><br>' + multi(fill(D.cfg.intro)) + '</div>';
   h += '<div class="sec">我有（可以換出去的）</div>';
   D.cfg.colors.forEach(function(c){
     var n = F.have[c.k] || 0, lock = L.give[c.k] || 0;
@@ -204,17 +208,11 @@ function regHtml(){
 }
 function inp(lbl, k, ph){ return '<div class="row"><span>' + lbl + '</span><input type="text" value="' + esc(FORM[k]) + '" placeholder="' + esc(ph) + '" oninput="FORM.' + k + '=this.value"></div>'; }
 function rulesHtml(){
-  var l = D.lim || { reply: 24, open: 3, contact: 14, report: 30 };
+  var rs = (D.cfg.rules || []).slice();
+  if (D.cfg.note) rs.push(D.cfg.note);
+  if (!rs.length) return "";
   return '<div class="sec">規則</div><div class="rules"><ul style="margin:0;padding-left:18px">' +
-    '<li>WanderEase 只提供配對，商品狀況、寄送或面交由雙方自行聯絡、自行負責。</li>' +
-    '<li>對方接受你的邀請後，你們才會互相看到聯絡方式；成交後 ' + l.contact + ' 天內還看得到。</li>' +
-    '<li>提出邀請時，會讓你看到對方是否「在WanderEase購買過商品」；收到邀請時，對方也會看到你的。這只代表有沒有購買紀錄，不代表擔保。</li>' +
-    '<li>WanderEase 的客人在交換中詐騙或騷擾，經查證後將停止提供代購服務。</li>' +
-    '<li>邀請要在 ' + l.reply + ' 小時內回覆，沒回就自動失效；同時最多 ' + l.open + ' 筆「等回覆／接洽中」。</li>' +
-    '<li>雙方談好要換，都按「成交」就算完成；之後寄送有問題，' + l.report + ' 天內可以在頁面上回報。</li>' +
-    '<li>此登記頁面不會有通知功能，請記得要自己回來查看有沒有任何配對或邀請。</li>' +
-    '<li>WanderEase 可以查看交換資料，但資料僅用於處理回報問題，若有疑慮還請不要填寫登記。</li>' +
-    (D.cfg.note ? '<li>' + esc(D.cfg.note) + '</li>' : '') + '</ul></div>';
+    rs.map(function(r){ return '<li>' + esc(fill(r)) + '</li>'; }).join("") + '</ul></div>';
 }
 function st(w, k, d){
   var F = form(), n = (F[w][k] || 0) + d;
