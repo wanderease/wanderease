@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>WanderEase</title>
+<title>Wander Ease</title>
 <style>
 :root{--ink:#2c2c2f;--sub:#a0907a;--line:#e0d8d0;--bar:#2c2c2f;--acc:#e4b878;--bg:#efe8df;--card:#fff;--ok:#4a6132;--warn:#92400e;--warnbg:#fdf3e3;--bad:#a95a52;
   --brown:#795238;--brown-hi:#5e3f2b;--have:#5fab7e;--have-bg:#eef7f1;--have-ln:#bfe3cd;--want:#5a87b8;--want-bg:#eef3fa;--want-ln:#c3d6ec}
@@ -117,7 +117,7 @@ function col(k){ var c = (D && D.cfg.colors || []).filter(function(x){ return x.
 function cn(k){ var c = col(k); return (c.img ? '<img src="' + esc(c.img) + '" alt="" style="width:22px;height:22px;border-radius:5px;object-fit:cover;vertical-align:-6px;margin-right:4px;border:1px solid rgba(0,0,0,.12)">' : '<i class="sw" style="background:' + esc(c.hex) + '"></i>') + esc(c.name); }
 function fill(t){ var l = D.lim || {}; return String(t).replace(/\{回覆小時\}/g, l.reply).replace(/\{聯絡天數\}/g, l.contact).replace(/\{回報天數\}/g, l.report).replace(/\{上限\}/g, l.cap); }
 function multi(t){ return esc(t).replace(/\n/g, "<br>"); }
-function buyerTag(b){ return b ? '<span class="tag y">在WanderEase購買過商品</span>' : '<span class="tag">未在WanderEase購買過商品</span>'; }
+function buyerTag(b){ return b ? '<span class="tag y">在Wander Ease購買過商品</span>' : '<span class="tag">未在Wander Ease購買過商品</span>'; }
 
 // 後台預覽（we-admin /swap_preview，放在頁面設定旁邊的 iframe）：不登入、不打 API，畫面資料由後台用 postMessage 傳進來
 var PREVIEW = /swap_preview/.test(location.pathname);
@@ -182,8 +182,8 @@ function setData(d, first){
   document.getElementById("ttl").textContent = brand + (d.cfg.title ? " · " + d.cfg.title : "");
   document.getElementById("sub").textContent = d.cfg.sub || "";
   document.getElementById("sub").style.display = d.cfg.sub ? "block" : "none";
-  document.title = brand + " · WanderEase";
-  if (d.banned) { document.getElementById("tabs").style.display = "none"; fatal("這個帳號已停用交換功能，有問題請聯繫 WanderEase 客服"); return; }
+  document.title = brand + " · Wander Ease";
+  if (d.banned) { document.getElementById("tabs").style.display = "none"; fatal("這個帳號已停用交換功能，有問題請聯繫 Wander Ease 客服"); return; }
   if (d.cfg.state === "closed") { document.getElementById("tabs").style.display = "none"; document.getElementById("bd").innerHTML = '<div class="empty">盲盒交換目前沒有開放<br>開放時會在 LINE 群組公告</div>'; return; }
   document.getElementById("tabs").style.display = "flex";
   var nn = document.getElementById("nonote");
@@ -234,7 +234,7 @@ function regHtml(){
     fld("IG", "ig", "例如 mina_ww") + fld("Threads", "th", "例如 mina_ww") + fld("LINE ID", "line", "LINE ID（不是電話）") + '</div>';
   h += '<div class="box info"><div class="boxh"><span class="badge">暱稱</span><span class="boxt">清單上別人看到的名字</span></div>' + fld("", "nick", "最多 12 個字") + '</div>';
   h += '<div class="box info"><label class="chk" style="margin:0"><input type="checkbox" ' + (F.only_buyer ? "checked" : "") + ' onchange="FORM.only_buyer=this.checked">' +
-    '<span>只接受在WanderEase購買過商品的人邀請<br><span class="hint" style="margin:0">勾了之後，沒有購買紀錄的人在清單上看不到你，也不能邀請你；你自己還是可以邀請任何人。</span></span></label></div>';
+    '<span>只接受在Wander Ease購買過商品的人邀請<br><span class="hint" style="margin:0">勾了之後，沒有購買紀錄的人在清單上看不到你，也不能邀請你；你自己還是可以邀請任何人。</span></span></label></div>';
   h += rulesHtml();
   if (fresh) h += '<label class="chk"><input type="checkbox" ' + (F.agree ? "checked" : "") + ' onchange="FORM.agree=this.checked"><span>我已閱讀並同意上面的規則</span></label>';
   h += '<div id="regErr"></div><button class="btn block" onclick="save()">' + (fresh ? "送出登記" : "儲存") + '</button>';
@@ -311,7 +311,7 @@ function invRender(){
   h += '<div class="who"><b>' + esc(p.nick) + '</b>' + buyerTag(p.buyer) + '<br>成交 ' + p.done + ' 次 · 最近上線：' + esc(p.seen) + '</div>';
   if (!p.buyer) h += '<div class="warn">我們沒有對方的購買紀錄，無法確認身分；建議先確認對方帳號，或約面交。</div>';
   if (!theyWant) h += '<div class="warn">對方沒有登記想要 ' + esc(col(I.give).name) + '，可能會婉拒。</div>';
-  h += '<div class="hint">送出後要等對方接受，才會互相看到聯絡方式。對方 ' + D.lim.reply + ' 小時內沒回就自動失效。<br>購買紀錄只代表有沒有在WanderEase買過，不代表擔保。</div>' +
+  h += '<div class="hint">送出後要等對方接受，才會互相看到聯絡方式。對方 ' + D.lim.reply + ' 小時內沒回就自動失效。<br>購買紀錄只代表有沒有在Wander Ease買過，不代表擔保。</div>' +
     '<div id="dErr"></div><div class="dlgb"><button class="btn ol" onclick="dlgClose()">取消</button><button class="btn" onclick="inviteSend()">送出邀請</button></div>';
   dlg(h);
 }
@@ -358,7 +358,7 @@ function dealHtml(d){
     f = '<span class="st wait">等對方回覆 · 剩 ' + d.left + ' 小時</span><button class="btn sm ol" onclick="ask(' + d.id + ',\'withdraw\')">撤回</button>';
   } else if (d.st === "active") {
     h += contactHtml(d.contact);
-    if (o.buyer === false) h += '<div class="warn">對方沒有在WanderEase購買過商品，我們無法確認身分，建議面交或先確認對方的帳號。</div>';
+    if (o.buyer === false) h += '<div class="warn">對方沒有在Wander Ease購買過商品，我們無法確認身分，建議面交或先確認對方的帳號。</div>';
     var s = d.myOk ? "你已按成交，等對方" : d.theirOk ? "對方已按成交，等你" : "接洽中";
     f = '<span class="st ing">' + s + '</span><span><button class="btn sm ol" onclick="ask(' + d.id + ',\'cancel\')">取消</button> ' +
       (d.myOk ? "" : '<button class="btn sm gr" onclick="ask(' + d.id + ',\'ok\')">成交</button> ') +
@@ -381,7 +381,7 @@ var ASK = {
   withdraw: ["撤回這個邀請？", "撤回後對方就看不到這筆邀請了。", "撤回"],
   cancel: ["取消這個交換？", "取消後雙方都會看到「已取消」，鎖住的盒子會放回登記。", "取消交換"],
   ok: ["確定談好了？", "雙方都按「成交」後就算完成，會從你的登記扣掉這一盒。之後寄送有問題可以回報。", "成交"],
-  recv: ["收到了嗎？", "按了只是讓 WanderEase 知道這次交換順利完成，不影響其他東西。", "收到了"]
+  recv: ["收到了嗎？", "按了只是讓 Wander Ease 知道這次交換順利完成，不影響其他東西。", "收到了"]
 };
 function ask(id, op){
   var a = ASK[op];
@@ -389,11 +389,11 @@ function ask(id, op){
 }
 async function doAct(id, op){ await act({ op: op, id: id }, function(){ dlgClose(); }, document.getElementById("dErr")); }
 function report(id){
-  dlg('<h3>回報問題</h3><div class="hint" style="margin-top:0">發生了什麼事？WanderEase 會看到這筆交換的紀錄和雙方帳號。</div><textarea id="rpMsg" maxlength="500" placeholder="例如：對方說已寄出，但過了一週都沒收到"></textarea><div id="dErr"></div>' +
+  dlg('<h3>回報問題</h3><div class="hint" style="margin-top:0">發生了什麼事？Wander Ease 會看到這筆交換的紀錄和雙方帳號。</div><textarea id="rpMsg" maxlength="500" placeholder="例如：對方說已寄出，但過了一週都沒收到"></textarea><div id="dErr"></div>' +
     '<div class="dlgb"><button class="btn ol" onclick="dlgClose()">取消</button><button class="btn" onclick="reportSend(' + id + ')">送出</button></div>');
 }
 async function reportSend(id){
-  await act({ op: "report", id: id, msg: document.getElementById("rpMsg").value }, function(){ dlgClose(); alertBox("已收到你的回報，WanderEase 會再跟你聯絡。"); }, document.getElementById("dErr"));
+  await act({ op: "report", id: id, msg: document.getElementById("rpMsg").value }, function(){ dlgClose(); alertBox("已收到你的回報，Wander Ease 會再跟你聯絡。"); }, document.getElementById("dErr"));
 }
 
 /* ───────── 共用 ───────── */
