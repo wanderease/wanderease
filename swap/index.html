@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>盲盒交換 · WanderEase</title>
+<title>WanderEase</title>
 <style>
 :root{--ink:#222;--sub:#778;--line:#e6e8ee;--bar:#2f3a4a;--acc:#f3c14b;--bg:#f4f5f8;--card:#fff;--ok:#2e8b57;--warn:#9a5b00;--warnbg:#fff6e5;--bad:#b3261e}
 *{box-sizing:border-box}
@@ -74,8 +74,8 @@ details summary{cursor:pointer;font-size:13px;color:#556;font-weight:700;margin:
 <div class="wrap">
   <div class="top">
     <button class="refresh" onclick="load()">↻ 重新整理</button>
-    <h1 id="ttl">盲盒交換</h1>
-    <div class="s">WanderEase 提供配對，交換由雙方自行聯絡</div>
+    <h1 id="ttl"></h1>
+    <div class="s" id="sub" style="line-height:1.5"></div>
     <div class="tabs" id="tabs" style="display:none">
       <button data-t="reg" onclick="tab('reg')">我的登記</button>
       <button data-t="find" onclick="tab('find')">找人交換</button>
@@ -144,7 +144,11 @@ async function load(quiet){
 function setData(d, first){
   D = d;
   if (first || !FORM) FORM = null;
-  document.getElementById("ttl").textContent = "盲盒交換 · " + (d.cfg.title || "");
+  var brand = d.cfg.brand || "盲盒交換";
+  document.getElementById("ttl").textContent = brand + (d.cfg.title ? " · " + d.cfg.title : "");
+  document.getElementById("sub").textContent = d.cfg.sub || "";
+  document.getElementById("sub").style.display = d.cfg.sub ? "block" : "none";
+  document.title = brand + " · WanderEase";
   if (d.banned) { document.getElementById("tabs").style.display = "none"; fatal("這個帳號已停用交換功能，有問題請聯繫 WanderEase 客服"); return; }
   if (d.cfg.state === "closed") { document.getElementById("tabs").style.display = "none"; document.getElementById("bd").innerHTML = '<div class="empty">盲盒交換目前沒有開放<br>開放時會在 LINE 群組公告</div>'; return; }
   document.getElementById("tabs").style.display = "flex";
