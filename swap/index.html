@@ -6,43 +6,45 @@
 <meta name="robots" content="noindex, nofollow">
 <title>WanderEase</title>
 <style>
-:root{--ink:#222;--sub:#778;--line:#e6e8ee;--bar:#2f3a4a;--acc:#f3c14b;--bg:#f4f5f8;--card:#fff;--ok:#2e8b57;--warn:#9a5b00;--warnbg:#fff6e5;--bad:#b3261e}
+:root{--ink:#2c2c2f;--sub:#a0907a;--line:#e0d8d0;--bar:#2c2c2f;--acc:#e4b878;--bg:#efe8df;--card:#fff;--ok:#4a6132;--warn:#92400e;--warnbg:#fdf3e3;--bad:#a95a52;
+  --brown:#795238;--brown-hi:#5e3f2b;--have:#5fab7e;--have-bg:#eef7f1;--have-ln:#bfe3cd;--want:#5a87b8;--want-bg:#eef3fa;--want-ln:#c3d6ec}
+/* 色調跟前台（會員中心、訂購頁）一致：米色底 #efe8df、炭黑 #2c2c2f、咖啡 #795238 */
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
-.wrap{max-width:560px;margin:0 auto;min-height:100vh;background:var(--card)}
-.top{background:var(--bar);color:#fff;padding:14px 16px 0;position:sticky;top:0;z-index:5}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;min-height:100vh;background:var(--bg)}
+.top{background:var(--bar);color:#fff;padding:14px 16px 0;position:sticky;top:0;z-index:5;border-radius:0 0 18px 18px;box-shadow:0 4px 14px rgba(44,44,47,.18)}
 .top h1{font-size:17px;margin:0 0 2px}.top .s{font-size:12px;opacity:.75}
 .tabs{display:flex;margin-top:10px}
 .tabs button{flex:1;background:none;border:0;color:#fff;font:inherit;font-size:13.5px;padding:10px 0;opacity:.7;border-bottom:3px solid transparent;cursor:pointer}
 .tabs button.on{opacity:1;font-weight:700;border-bottom-color:var(--acc)}
 .dot{display:inline-block;background:#e5484d;color:#fff;border-radius:99px;font-size:10.5px;padding:0 6px;margin-left:4px;line-height:16px}
 .bd{padding:14px 16px 40px}
-.sec{font-size:13px;font-weight:700;color:#556;margin:18px 0 8px}
+.sec{font-size:13px;font-weight:700;color:#6b5d52;margin:18px 0 8px}
 .sec:first-child{margin-top:2px}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(0,0,0,.18)}
 .row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:14px;gap:8px}
 .stp{display:flex;align-items:center;gap:6px}
-.stp button{width:32px;height:32px;border:1px solid #ccd;border-radius:8px;background:#fff;font-size:17px;color:#556;cursor:pointer}
+.stp button{width:32px;height:32px;border:1px solid #d6cabd;border-radius:8px;background:#fff;font-size:17px;color:#6b5d52;cursor:pointer}
 .stp button:disabled{opacity:.35}
 .stp b{min-width:18px;text-align:center}
 input[type=text]{width:60%;max-width:240px;border:1px solid #d6d9e0;border-radius:8px;padding:7px 9px;font:inherit;font-size:14px}
 textarea{width:100%;border:1px solid #d6d9e0;border-radius:8px;padding:8px;font:inherit;font-size:14px;min-height:90px}
-.btn{display:inline-block;text-align:center;background:var(--bar);color:#fff;border:1px solid var(--bar);border-radius:10px;padding:10px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.btn{display:inline-block;text-align:center;background:var(--brown);color:#fff;border:1px solid var(--brown);border-radius:10px;padding:10px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .btn.block{display:block;width:100%;margin-top:14px}
 .btn.sm{padding:6px 12px;font-size:13px;border-radius:9px}
-.btn.ol{background:#fff;color:var(--bar)}
+.btn.ol{background:#fff;color:var(--brown)}
 .btn.gr{background:var(--ok);border-color:var(--ok)}
 .btn:disabled{opacity:.45;cursor:default}
 .hint{font-size:12px;color:var(--sub);line-height:1.6;margin-top:6px}
-.card{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:10px}
-.card.best{border-color:var(--acc);background:#fffaf0}
-.card.act{border-color:#9db8f5}
+.card{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:10px;background:#fff}
+.card.best{border-color:var(--acc);background:#fffaf2}
+.card.act{border-color:var(--want-ln)}
 .nm{font-weight:700;font-size:15px}
 .meta{font-size:12px;color:var(--sub);margin:3px 0 6px}
 .tr{font-size:14px;margin:4px 0}
 .f{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap}
 .st{font-size:12px;border-radius:6px;padding:2px 8px}
-.wait{background:#fff4d6;color:#8a6100}.ing{background:#e1ecff;color:#1d4fb8}.no{background:#f1f1f1;color:#888}.okc{background:#e3f4ea;color:#1f7a45}
+.wait{background:#fff4d6;color:#8a6100}.ing{background:var(--want-bg);color:var(--want)}.no{background:#f1f1f1;color:#888}.okc{background:var(--have-bg);color:#3f7d5a}
 .tag{display:inline-block;font-size:11.5px;border-radius:6px;padding:1px 7px;background:#eef0f4;color:#445;margin-left:4px;vertical-align:1px}
 .tag.y{background:#e8f1ec;color:#2c6a47}
 .ct{background:#f5f8ff;border-radius:8px;padding:8px 10px;font-size:13.5px;margin-top:7px;line-height:1.8;word-break:break-all}
@@ -55,25 +57,25 @@ textarea{width:100%;border:1px solid #d6d9e0;border-radius:8px;padding:8px;font:
 .chk input{margin-top:3px;width:17px;height:17px}
 .box{border-radius:14px;padding:10px 12px 12px;margin:14px 0}
 .box .row:last-of-type{border-bottom:0}
-.box.have{background:#eef7f1;border:1px solid #cfe7d8}
-.box.want{background:#eef3fd;border:1px solid #cfdcf7}
-.box.info{background:#fafafb;border:1px solid var(--line)}
+.box.have{background:var(--have-bg);border:1px solid var(--have-ln)}
+.box.want{background:var(--want-bg);border:1px solid var(--want-ln)}
+.box.info{background:#fff;border:1px solid var(--line)}
 .box .row{border-bottom-color:rgba(0,0,0,.06)}
 .box .row.on b{color:var(--ink);font-size:16px}
 .box .row.on > span{font-weight:700}
 .boxh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .badge{font-size:13px;font-weight:700;color:#fff;border-radius:8px;padding:3px 10px}
-.have .badge{background:#2e8b57}.want .badge{background:#3b6fd6}.info .badge{background:#556}
+.have .badge{background:var(--have)}.want .badge{background:var(--want)}.info .badge{background:var(--brown)}
 .boxt{font-size:12.5px;color:var(--sub)}
 .boxn{margin-left:auto;font-size:13px;font-weight:700;color:#445}
-.fld{margin-top:8px}.fld label{display:block;font-size:12.5px;color:#556;margin-bottom:3px;font-weight:700}
+.fld{margin-top:8px}.fld label{display:block;font-size:12.5px;color:#6b5d52;margin-bottom:3px;font-weight:700}
 .fld input{width:100%;max-width:none}
-.rules{background:#f7f8fa;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.75;color:#445}
+.rules{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.75;color:#445}
 .rules li{margin-bottom:3px}
 .empty{text-align:center;color:var(--sub);font-size:13.5px;padding:28px 10px;line-height:1.7}
 .pick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
-.pick button{border:1px solid #ccd;background:#fff;border-radius:99px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
-.pick button.on{background:var(--bar);color:#fff;border-color:var(--bar)}
+.pick button{border:1px solid #d6cabd;background:#fff;border-radius:99px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
+.pick button.on{background:var(--brown);color:#fff;border-color:var(--brown)}
 .mask{position:fixed;inset:0;background:rgba(20,25,35,.5);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
 .mask.on{display:flex}
 .dlg{background:#fff;border-radius:16px;width:100%;max-width:380px;padding:16px;max-height:90vh;overflow:auto}
@@ -82,7 +84,7 @@ textarea{width:100%;border:1px solid #d6d9e0;border-radius:8px;padding:8px;font:
 .dlgb{display:flex;gap:8px;margin-top:14px}.dlgb .btn{flex:1}
 .load{padding:60px 20px;text-align:center;color:var(--sub);font-size:14px}
 .refresh{float:right;background:none;border:0;color:#fff;opacity:.8;font-size:12px;cursor:pointer;margin-top:2px}
-details summary{cursor:pointer;font-size:13px;color:#556;font-weight:700;margin:18px 0 8px}
+details summary{cursor:pointer;font-size:13px;color:#6b5d52;font-weight:700;margin:18px 0 8px}
 </style>
 </head>
 <body>
@@ -97,8 +99,8 @@ details summary{cursor:pointer;font-size:13px;color:#556;font-weight:700;margin:
       <button data-t="mine" onclick="tab('mine')">我的交換<span id="todo"></span></button>
     </div>
   </div>
-  <div id="testbar" style="display:none;background:#2f3a4a;color:#f3c14b;font-size:12.5px;padding:6px 16px;border-top:1px solid #45526a">🔧 管理員測試中：客人看不到這一頁（後台狀態是「關閉」）</div>
-  <div id="nonote" style="display:none;background:#fff6e5;color:#9a5b00;font-size:12.5px;padding:7px 16px;line-height:1.5">此登記頁面不會有通知功能，請記得要自己回來查看有沒有任何配對或邀請。</div>
+  <div id="testbar" style="display:none;background:#fff;color:var(--brown);border:1px dashed var(--brown);border-radius:10px;font-size:12.5px;padding:6px 12px;margin:12px 16px 0">🔧 管理員測試中：客人看不到這一頁（後台狀態是「關閉」）</div>
+  <div id="nonote" style="display:none;background:var(--warnbg);color:var(--warn);border:1px solid #f0d9b5;border-radius:10px;font-size:12.5px;padding:8px 12px;margin:12px 16px 0;line-height:1.5">此登記頁面不會有通知功能，請記得要自己回來查看有沒有任何配對或邀請。</div>
   <div class="bd" id="bd"><div class="load">載入中…</div></div>
 </div>
 <div class="mask" id="mask"><div class="dlg" id="dlg"></div></div>
@@ -265,7 +267,7 @@ function cardHtml(x){
   return '<div class="card' + (x.mutual.length ? " best" : "") + '"><div><span class="nm">' + esc(x.nick) + '</span></div>' +
     '<div class="meta">成交 ' + x.done + ' 次 · 最近上線：' + esc(x.seen) + '</div>' +
     '<div class="tr">他有 ' + x.gives.map(function(g){ return cn(g.k) + " ×" + g.n; }).join("、") + '</div>' +
-    '<div class="tr" style="color:#556;font-size:13px">他想要 ' + (x.wants.length ? x.wants.map(cn).join("、") : "（沒有填）") + '</div>' +
+    '<div class="tr" style="color:#6b5d52;font-size:13px">他想要 ' + (x.wants.length ? x.wants.map(cn).join("、") : "（沒有填）") + '</div>' +
     '<div class="f"><span class="hint" style="margin:0">' + (x.mutual.length ? "你可以給 " + x.mutual.map(cn).join("、") : "他沒有登記想要你的款，可以問問看") + '</span>' +
     (x.busy ? '<span class="st no">已有邀請或接洽中</span>' : '<button class="btn sm' + (x.mutual.length ? "" : " ol") + '" onclick="inviteOpen(' + i + ')">提出交換</button>') + '</div></div>';
 }
