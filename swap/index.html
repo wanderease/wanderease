@@ -389,7 +389,7 @@ function ask(id, op){
 }
 async function doAct(id, op){ await act({ op: op, id: id }, function(){ dlgClose(); }, document.getElementById("dErr")); }
 function report(id){
-  dlg('<h3>回報問題</h3><div class="hint" style="margin-top:0">發生了什麼事？Wander Ease 會看到這筆交換的紀錄和雙方帳號。</div><textarea id="rpMsg" maxlength="500" placeholder="例如：對方說已寄出，但過了一週都沒收到"></textarea><div id="dErr"></div>' +
+  dlg('<h3>回報問題</h3><div class="hint" style="margin-top:0">發生了什麼事？Wander Ease 會看到這筆交換的紀錄和雙方帳號。</div><textarea id="rpMsg" maxlength="500"></textarea><div id="dErr"></div>' +
     '<div class="dlgb"><button class="btn ol" onclick="dlgClose()">取消</button><button class="btn" onclick="reportSend(' + id + ')">送出</button></div>');
 }
 async function reportSend(id){
