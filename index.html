@@ -133,6 +133,11 @@ body{
       <div class="tx"><b>會員中心</b><s>訂單、匯款與出貨進度</s></div>
       <i class="bi bi-chevron-right ar"></i>
     </a>
+    <a class="tile" id="swapTile" href="/swap/" style="display:none">
+      <div class="ic" style="background:#f3e6e0;color:#8a4f3a"><i class="bi bi-arrow-left-right"></i></div>
+      <div class="tx"><b id="swapName">Wander Swap</b><s id="swapSub"></s></div>
+      <i class="bi bi-chevron-right ar"></i>
+    </a>
   </div>
 
   <div class="sec" id="noticeSec" style="display:none">
@@ -271,6 +276,7 @@ WE.loadCampaigns().then(function (d) {
   
   guardMaintenance(d.maintenance, function () {
     applyShopState(d.shop);
+    lobbySwap();
 
     if (!d.campaigns) return;
     LOBBY_CAMPS = d.campaigns;
@@ -283,6 +289,19 @@ WE.loadCampaigns().then(function (d) {
   });
 });
 
+// 交換平台入口：後台開放（只開放登記／開放交換）時才出現；關閉或測試中完全不出現
+function lobbySwap() {
+  fetch(MYORD_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'swapState' }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      var d = j && j.status === 'SUCCESS' && j.data;
+      if (!d || !d.visible || d.test) return;
+      var st = d.state === 'register' ? '開放登記中' : '開放交換中';
+      document.getElementById('swapName').textContent = d.brand || 'Wander Swap';
+      document.getElementById('swapSub').textContent = (d.title ? d.title + '・' : '') + st;
+      document.getElementById('swapTile').style.display = '';
+    }).catch(function () {});
+}
 var LOBBY_CAMPS = [];
 var lobbyTimer = null;
 

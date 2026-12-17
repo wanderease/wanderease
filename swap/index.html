@@ -178,13 +178,13 @@ async function load(quiet){
 function setData(d, first){
   D = d;
   if (first || !FORM) FORM = null;
-  var brand = d.cfg.brand || "盲盒交換";
+  var brand = d.cfg.brand || "Wander Swap";
   document.getElementById("ttl").textContent = brand + (d.cfg.title ? " · " + d.cfg.title : "");
   document.getElementById("sub").textContent = d.cfg.sub || "";
   document.getElementById("sub").style.display = d.cfg.sub ? "block" : "none";
   document.title = brand + " · Wander Ease";
   if (d.banned) { document.getElementById("tabs").style.display = "none"; fatal("這個帳號已停用交換功能，有問題請聯繫 Wander Ease 客服"); return; }
-  if (d.cfg.state === "closed") { document.getElementById("tabs").style.display = "none"; document.getElementById("bd").innerHTML = '<div class="empty">盲盒交換目前沒有開放<br>開放時會在 LINE 群組公告</div>'; return; }
+  if (d.cfg.state === "closed") { document.getElementById("tabs").style.display = "none"; document.getElementById("bd").innerHTML = '<div class="empty">Wander Swap 目前沒有開放<br>開放時會在 LINE 群組公告</div>'; return; }
   document.getElementById("tabs").style.display = "flex";
   var nn = document.getElementById("nonote");
   nn.textContent = fill(d.cfg.notice || ""); nn.style.display = d.cfg.notice ? "block" : "none";
