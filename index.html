@@ -2,34 +2,33 @@
 <html lang="zh-TW">
 <head>
 <script>
-
-
-(function () {
+(function() {
   var f = window.fetch;
-  window.weBlocked = function (m) {
+  window.weBlocked = function(m) {
     if (window.__weBlocked) return;
     window.__weBlocked = 1;
-    var t = String(m || '您已無法再使用此系統').replace(/[<>&"]/g, '');
-    var show = function () {
-      document.title = 'Wander Ease';
-      document.body.innerHTML = '<div style="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#efe8df;' +
-        'font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',sans-serif;color:#5a4a3e"><div style="text-align:center;padding:24px">' +
-        '<div style="font-size:40px;opacity:.6;margin-bottom:12px">🔒</div><div style="font-size:18px;font-weight:700">' + t + '</div></div></div>';
+    var t = String(m || "您已無法再使用此系統").replace(/[<>&"]/g, "");
+    var show = function() {
+      document.title = "Wander Ease";
+      document.body.innerHTML = '<div style="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#efe8df;' + "font-family:-apple-system,'PingFang TC','Noto Sans TC',sans-serif;color:#5a4a3e\"><div style=\"text-align:center;padding:24px\">" + '<div style="font-size:40px;opacity:.6;margin-bottom:12px">🔒</div><div style="font-size:18px;font-weight:700">' + t + "</div></div></div>";
     };
-    if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
-    
-    setInterval(function () { if (document.body && document.body.children.length !== 1) show(); }, 500);
+    if (document.body) show(); else document.addEventListener("DOMContentLoaded", show);
+    setInterval((function() {
+      if (document.body && document.body.children.length !== 1) show();
+    }), 500);
   };
   if (!f) return;
-  window.fetch = function () {
-    return f.apply(this, arguments).then(function (r) {
+  window.fetch = function() {
+    return f.apply(this, arguments).then((function(r) {
       try {
-        if ((r.headers.get('content-type') || '').indexOf('json') >= 0) {
-          r.clone().json().then(function (d) { if (d && d.status === 'BLOCKED') window.weBlocked(d.message); }).catch(function () {});
+        if ((r.headers.get("content-type") || "").indexOf("json") >= 0) {
+          r.clone().json().then((function(d) {
+            if (d && d.status === "BLOCKED") window.weBlocked(d.message);
+          })).catch((function() {}));
         }
       } catch (e) {}
       return r;
-    });
+    }));
   };
 })();
 </script>
@@ -73,7 +72,7 @@ body{
   -webkit-tap-highlight-color:transparent;
 }
 .tile:active{transform:scale(.985);box-shadow:0 2px 8px rgba(44,44,47,.06)}
- 
+
 .tile.off{opacity:.5;pointer-events:none}
 .tile .ic{
   width:46px;height:46px;border-radius:14px;flex:0 0 auto;
@@ -94,7 +93,7 @@ body{
 .sec h3{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.06em;margin-bottom:9px}
 .panel{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:15px 17px;
        font-size:13.5px;color:#4a4038;white-space:pre-wrap}
- 
+
 .maint{min-height:100vh;display:flex;flex-direction:column;align-items:center;
        justify-content:center;padding:40px 28px;text-align:center}
 .maint .ic{font-size:44px;color:var(--brown);margin-bottom:14px}
@@ -133,6 +132,7 @@ body{
       <div class="tx"><b>會員中心</b><s>訂單、匯款與出貨進度</s></div>
       <i class="bi bi-chevron-right ar"></i>
     </a>
+    
     <a class="tile" id="swapTile" href="/swap/" style="display:none">
       <div class="ic" style="background:#f3e6e0;color:#8a4f3a"><i class="bi bi-arrow-left-right"></i></div>
       <div class="tx"><b id="swapName">Wander Swap</b><s id="swapSub"></s></div>
@@ -150,198 +150,203 @@ body{
 
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
-
-
-
 var LIFF_ID = "2009208139-8lZaYbbd";
 
-
-
 function autoLoginIfNeeded() {
-  if (typeof liff === 'undefined') return false;
-  try { if (liff.isLoggedIn()) return false; } catch (e) { return false; }
-
-  
-  if (location.search.indexOf('we_login=1') >= 0) return false;
-
-  
-  
-  if (!/\bLine\//i.test(navigator.userAgent)) return false;
-
+  if (typeof liff === "undefined") return false;
   try {
-    document.documentElement.style.background = '#efe8df';
-    if (document.body) document.body.style.visibility = 'hidden';
+    if (liff.isLoggedIn()) return false;
+  } catch (e) {
+    return false;
+  }
+  if (location.search.indexOf("we_login=1") >= 0) return false;
+  if (!/\bLine\//i.test(navigator.userAgent)) return false;
+  try {
+    document.documentElement.style.background = "#efe8df";
+    if (document.body) document.body.style.visibility = "hidden";
   } catch (e) {}
-
-  var q = location.search ? location.search + '&we_login=1' : '?we_login=1';
-  liff.login({ redirectUri: location.origin + location.pathname + q });
+  var q = location.search ? location.search + "&we_login=1" : "?we_login=1";
+  liff.login({
+    redirectUri: location.origin + location.pathname + q
+  });
   return true;
 }
+
 var GAS_URL = "https://script.google.com/macros/s/AKfycbxokzn1g38p3jcYpT5K-6bXyj4A-5BdiflcfSng-dFv34Vpa1SXkXHgQQLKiuuEnVza/exec";
 
-
-
-
-
-
-
-
-
 var MYORD_URL = "https://wanderease-api.wanderease-th.workers.dev/";
-
-
-
-
 
 function isAdmin(hashes) {
   if (!hashes || !hashes.length) return Promise.resolve(false);
   try {
-    if (sessionStorage.getItem('we_admin') === '1') return Promise.resolve(true);
+    if (sessionStorage.getItem("we_admin") === "1") return Promise.resolve(true);
   } catch (e) {}
-
-  return new Promise(function (resolve) {
-    if (typeof liff === 'undefined' || !window.crypto || !crypto.subtle) {
-      resolve(false); return;
+  return new Promise((function(resolve) {
+    if (typeof liff === "undefined" || !window.crypto || !crypto.subtle) {
+      resolve(false);
+      return;
     }
-    liff.init({ liffId: LIFF_ID }).then(function () {
-      if (!liff.isLoggedIn()) { resolve(false); return; }
-      return liff.getProfile().then(function (p) {
-        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(p.userId))
-          .then(function (buf) {
-            var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) {
-              return ('0' + b.toString(16)).slice(-2);
-            }).join('');
-            var ok = hashes.indexOf(hex) >= 0;
-            if (ok) { try { sessionStorage.setItem('we_admin', '1'); } catch (e) {} }
-            resolve(ok);
-          });
-      });
-    }).catch(function () { resolve(false); });
-  });
+    liff.init({
+      liffId: LIFF_ID
+    }).then((function() {
+      if (!liff.isLoggedIn()) {
+        resolve(false);
+        return;
+      }
+      return liff.getProfile().then((function(p) {
+        return crypto.subtle.digest("SHA-256", (new TextEncoder).encode(p.userId)).then((function(buf) {
+          var hex = Array.prototype.map.call(new Uint8Array(buf), (function(b) {
+            return ("0" + b.toString(16)).slice(-2);
+          })).join("");
+          var ok = hashes.indexOf(hex) >= 0;
+          if (ok) {
+            try {
+              sessionStorage.setItem("we_admin", "1");
+            } catch (e) {}
+          }
+          resolve(ok);
+        }));
+      }));
+    })).catch((function() {
+      resolve(false);
+    }));
+  }));
 }
-
-
 
 function guardMaintenance(m, onPass) {
-  if (!m || !m.on) { reveal(); onPass(); return; }
-  isAdmin(m.admins).then(function (admin) {
+  if (!m || !m.on) {
     reveal();
-    if (admin) onPass();
-    else showMaintenance(m);
-  });
+    onPass();
+    return;
+  }
+  isAdmin(m.admins).then((function(admin) {
+    reveal();
+    if (admin) onPass(); else showMaintenance(m);
+  }));
 }
-
-
 
 function reveal() {
-  try { document.body.style.visibility = 'visible'; } catch (e) {}
+  try {
+    document.body.style.visibility = "visible";
+  } catch (e) {}
 }
 
-
-
-setTimeout(reveal, 3000);
+setTimeout(reveal, 3e3);
 
 function showMaintenance(m) {
   reveal();
-  document.body.innerHTML =
-    '<div class="maint">' +
-    '<div class="ic"><i class="bi bi-tools"></i></div>' +
-    '<h2>系統維護中</h2>' +
-    '<p>' + String(m && m.message || '系統升級維護中，暫停服務。')
-      .replace(/[&<>]/g, function (c) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c];
-      }) + '</p></div>';
+  document.body.innerHTML = '<div class="maint">' + '<div class="ic"><i class="bi bi-tools"></i></div>' + "<h2>系統維護中</h2>" + "<p>" + String(m && m.message || "系統升級維護中，暫停服務。").replace(/[&<>]/g, (function(c) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;"
+    }[c];
+  })) + "</p></div>";
 }
 
 var WE = {
-   
-  loadCampaigns: function () {
-    return fetch('/data/campaigns.json', { cache: 'no-cache' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .catch(function () { return null; });
+  loadCampaigns: function() {
+    return fetch("/data/campaigns.json", {
+      cache: "no-cache"
+    }).then((function(r) {
+      return r.ok ? r.json() : null;
+    })).catch((function() {
+      return null;
+    }));
   },
-
-   
-  saveMe: function (obj) {
-    try { sessionStorage.setItem('we_me', JSON.stringify(obj)); } catch (e) {}
+  saveMe: function(obj) {
+    try {
+      sessionStorage.setItem("we_me", JSON.stringify(obj));
+    } catch (e) {}
   },
-  readMe: function () {
-    try { return JSON.parse(sessionStorage.getItem('we_me') || 'null'); } catch (e) { return null; }
+  readMe: function() {
+    try {
+      return JSON.parse(sessionStorage.getItem("we_me") || "null");
+    } catch (e) {
+      return null;
+    }
   }
 };
 
- 
-WE.loadCampaigns().then(function (d) {
+WE.loadCampaigns().then((function(d) {
   if (!d) return;
-  
-  guardMaintenance(d.maintenance, function () {
+  guardMaintenance(d.maintenance, (function() {
     applyShopState(d.shop);
     lobbySwap();
-
     if (!d.campaigns) return;
     LOBBY_CAMPS = d.campaigns;
     paintCount();
     lobbyCheckEarly();
-    
-    document.addEventListener('visibilitychange', function () {
+    document.addEventListener("visibilitychange", (function() {
       if (!document.hidden) paintCount();
-    });
-  });
-});
+    }));
+  }));
+}));
 
-// 交換平台入口：後台開放（只開放登記／開放交換）時才出現；關閉或測試中完全不出現
 function lobbySwap() {
-  fetch(MYORD_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'swapState' }) })
-    .then(function (r) { return r.json(); })
-    .then(function (j) {
-      var d = j && j.status === 'SUCCESS' && j.data;
-      if (!d || !d.visible || d.test) return;
-      var st = d.state === 'register' ? '開放登記中' : '開放交換中';
-      document.getElementById('swapName').textContent = d.brand || 'Wander Swap';
-      document.getElementById('swapSub').textContent = (d.title ? d.title + '・' : '') + st;
-      document.getElementById('swapTile').style.display = '';
-    }).catch(function () {});
+  fetch(MYORD_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      action: "swapState"
+    })
+  }).then((function(r) {
+    return r.json();
+  })).then((function(j) {
+    var d = j && j.status === "SUCCESS" && j.data;
+    if (!d || !d.visible || d.test) return;
+    var st = d.state === "register" ? "開放登記中" : "開放交換中";
+    document.getElementById("swapName").textContent = d.brand || "Wander Swap";
+    document.getElementById("swapSub").textContent = (d.title ? d.title + "・" : "") + st;
+    document.getElementById("swapTile").style.display = "";
+  })).catch((function() {}));
 }
+
 var LOBBY_CAMPS = [];
+
 var lobbyTimer = null;
 
-
-
-var lobbyHash = '';
+var lobbyHash = "";
 
 function lobbyEarly(c) {
   return !!(lobbyHash && c && (c.early || []).indexOf(lobbyHash) >= 0);
 }
 
-
-
 function lobbyCheckEarly() {
   if (lobbyHash) return;
-  var any = LOBBY_CAMPS.some(function (c) { return c && (c.early || []).length; });
+  var any = LOBBY_CAMPS.some((function(c) {
+    return c && (c.early || []).length;
+  }));
   if (!any) return;
-  if (typeof liff === 'undefined' || !window.crypto || !crypto.subtle) return;
-
-  var uid = '';
-  try { uid = localStorage.getItem('we_uid') || ''; } catch (e) {}
-
-  var go = function (u) {
+  if (typeof liff === "undefined" || !window.crypto || !crypto.subtle) return;
+  var uid = "";
+  try {
+    uid = localStorage.getItem("we_uid") || "";
+  } catch (e) {}
+  var go = function(u) {
     if (!u) return;
-    crypto.subtle.digest('SHA-256', new TextEncoder().encode(u)).then(function (buf) {
-      lobbyHash = Array.prototype.map.call(new Uint8Array(buf), function (b) {
-        return ('0' + b.toString(16)).slice(-2);
-      }).join('');
+    crypto.subtle.digest("SHA-256", (new TextEncoder).encode(u)).then((function(buf) {
+      lobbyHash = Array.prototype.map.call(new Uint8Array(buf), (function(b) {
+        return ("0" + b.toString(16)).slice(-2);
+      })).join("");
       paintCount();
-    }).catch(function () {});
+    })).catch((function() {}));
   };
-
-  if (uid) { go(uid); return; }
-  liff.init({ liffId: LIFF_ID }).then(function () {
+  if (uid) {
+    go(uid);
+    return;
+  }
+  liff.init({
+    liffId: LIFF_ID
+  }).then((function() {
     if (!liff.isLoggedIn()) return;
-    return liff.getProfile().then(function (p) { go(p.userId); });
-  }).catch(function () {});
+    return liff.getProfile().then((function(p) {
+      go(p.userId);
+    }));
+  })).catch((function() {}));
 }
-
-
 
 function lobbyTime(v) {
   if (!v) return 0;
@@ -352,115 +357,106 @@ function lobbyTime(v) {
 function paintCount() {
   var now = Date.now();
   var next = 0;
-  var open = LOBBY_CAMPS.filter(function (c) {
-    if (!c || c.state !== '開放收單') return false;
+  var open = LOBBY_CAMPS.filter((function(c) {
+    if (!c || c.state !== "開放收單") return false;
     var s = lobbyTime(c.start), e = lobbyTime(c.due);
-    
-    [s, e].forEach(function (t) { if (t > now && (!next || t < next)) next = t; });
-    
-    
-    
+    [ s, e ].forEach((function(t) {
+      if (t > now && (!next || t < next)) next = t;
+    }));
     if (s && now < s && !lobbyEarly(c)) return false;
     if (e && now >= e) return false;
     return true;
-  });
-
-  var el = document.getElementById('cCnt');
-  var sub = document.getElementById('cSub');
+  }));
+  var el = document.getElementById("cCnt");
+  var sub = document.getElementById("cSub");
   if (!open.length) {
-    el.textContent = '0';
-    el.className = 'cnt';
-    sub.textContent = '目前沒有開放中的團';
+    el.textContent = "0";
+    el.className = "cnt";
+    sub.textContent = "目前沒有開放中的團";
   } else {
     el.textContent = open.length;
-    el.className = 'cnt on';
-    sub.textContent = open.length + ' 團開放中';
+    el.className = "cnt on";
+    sub.textContent = open.length + " 團開放中";
   }
-
-  
-  if (lobbyTimer) { clearTimeout(lobbyTimer); lobbyTimer = null; }
+  if (lobbyTimer) {
+    clearTimeout(lobbyTimer);
+    lobbyTimer = null;
+  }
   if (next) {
-    var ms = next - now, MAX = 6 * 3600 * 1000;
-    lobbyTimer = setTimeout(paintCount, (ms > MAX) ? MAX : (ms + 500));
+    var ms = next - now, MAX = 6 * 3600 * 1e3;
+    lobbyTimer = setTimeout(paintCount, ms > MAX ? MAX : ms + 500);
   }
 }
-
-
 
 function applyShopState(shop) {
   var tile = document.querySelector('a.tile[href="/s"]');
   if (!tile) return;
-
-  var sub = document.getElementById('sSub');
+  var sub = document.getElementById("sSub");
   if (shop && shop.open) {
-    
-    if (sub) sub.textContent = '';
+    if (sub) sub.textContent = "";
     return;
   }
-
-  tile.classList.add('off');
-  tile.removeAttribute('href');
-  if (sub) sub.textContent = (shop && shop.note) || '即將開放';
-
-  var ar = tile.querySelector('.ar');
-  if (ar) ar.className = 'bi bi-clock ar';
+  tile.classList.add("off");
+  tile.removeAttribute("href");
+  if (sub) sub.textContent = shop && shop.note || "即將開放";
+  var ar = tile.querySelector(".ar");
+  if (ar) ar.className = "bi bi-clock ar";
 }
 
- 
 (function initIdentity() {
-  var who = document.getElementById('who');
-
-  
+  var who = document.getElementById("who");
   var cached = WE.readMe();
   if (cached && cached.name) {
-    who.innerHTML = '';
-    who.textContent = cached.name + (cached.bound ? ' · 已綁定' : '');
+    who.innerHTML = "";
+    who.textContent = cached.name + (cached.bound ? " · 已綁定" : "");
   }
-
-  if (typeof liff === 'undefined') { who.textContent = ''; return; }
-
-  liff.init({ liffId: LIFF_ID }).then(function () {
+  if (typeof liff === "undefined") {
+    who.textContent = "";
+    return;
+  }
+  liff.init({
+    liffId: LIFF_ID
+  }).then((function() {
     if (autoLoginIfNeeded()) return;
-    
     if (!liff.isLoggedIn()) {
-      if (!cached) who.textContent = '';
+      if (!cached) who.textContent = "";
       return;
     }
-    return liff.getProfile().then(function (p) {
-      
+    return liff.getProfile().then((function(p) {
       var prev = WE.readMe() || {};
-      var me = { uid: p.userId, lineName: p.displayName,
-                 name: prev.bound ? prev.name : p.displayName,
-                 bound: !!prev.bound, phone: prev.phone || '', email: prev.email || '' };
+      var me = {
+        uid: p.userId,
+        lineName: p.displayName,
+        name: prev.bound ? prev.name : p.displayName,
+        bound: !!prev.bound,
+        phone: prev.phone || "",
+        email: prev.email || ""
+      };
       WE.saveMe(me);
-      who.innerHTML = '';
+      who.innerHTML = "";
       who.textContent = p.displayName;
       prefetchOrdered(me.uid);
-    });
-  }).catch(function () {
-    who.textContent = '';
-  });
-
-  
-
+    }));
+  })).catch((function() {
+    who.textContent = "";
+  }));
   function prefetchOrdered(uid) {
     if (!uid) return;
-    fetch(MYORD_URL + '?action=campaignMyOrdered&lineUid=' + encodeURIComponent(uid))
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!d || d.status !== 'SUCCESS') return;
-        try {
-          sessionStorage.setItem('we_ordered_idx', JSON.stringify({
-            at: Date.now(), uid: uid,
-            codes: d.codes || [], adminCodes: d.adminCodes || [], failed: !!d.failed
-          }));
-        } catch (e) {}
-      })
-      .catch(function () {});
+    fetch(MYORD_URL + "?action=campaignMyOrdered&lineUid=" + encodeURIComponent(uid)).then((function(r) {
+      return r.json();
+    })).then((function(d) {
+      if (!d || d.status !== "SUCCESS") return;
+      try {
+        sessionStorage.setItem("we_ordered_idx", JSON.stringify({
+          at: Date.now(),
+          uid: uid,
+          codes: d.codes || [],
+          adminCodes: d.adminCodes || [],
+          failed: !!d.failed
+        }));
+      } catch (e) {}
+    })).catch((function() {}));
   }
-
-  
-
 })();
 </script>
 </body>

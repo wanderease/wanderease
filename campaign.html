@@ -2,34 +2,33 @@
 <html lang="zh-TW">
 <head>
 <script>
-
-
-(function () {
+(function() {
   var f = window.fetch;
-  window.weBlocked = function (m) {
+  window.weBlocked = function(m) {
     if (window.__weBlocked) return;
     window.__weBlocked = 1;
-    var t = String(m || '您已無法再使用此系統').replace(/[<>&"]/g, '');
-    var show = function () {
-      document.title = 'Wander Ease';
-      document.body.innerHTML = '<div style="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#efe8df;' +
-        'font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',sans-serif;color:#5a4a3e"><div style="text-align:center;padding:24px">' +
-        '<div style="font-size:40px;opacity:.6;margin-bottom:12px">🔒</div><div style="font-size:18px;font-weight:700">' + t + '</div></div></div>';
+    var t = String(m || "您已無法再使用此系統").replace(/[<>&"]/g, "");
+    var show = function() {
+      document.title = "Wander Ease";
+      document.body.innerHTML = '<div style="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#efe8df;' + "font-family:-apple-system,'PingFang TC','Noto Sans TC',sans-serif;color:#5a4a3e\"><div style=\"text-align:center;padding:24px\">" + '<div style="font-size:40px;opacity:.6;margin-bottom:12px">🔒</div><div style="font-size:18px;font-weight:700">' + t + "</div></div></div>";
     };
-    if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
-    
-    setInterval(function () { if (document.body && document.body.children.length !== 1) show(); }, 500);
+    if (document.body) show(); else document.addEventListener("DOMContentLoaded", show);
+    setInterval((function() {
+      if (document.body && document.body.children.length !== 1) show();
+    }), 500);
   };
   if (!f) return;
-  window.fetch = function () {
-    return f.apply(this, arguments).then(function (r) {
+  window.fetch = function() {
+    return f.apply(this, arguments).then((function(r) {
       try {
-        if ((r.headers.get('content-type') || '').indexOf('json') >= 0) {
-          r.clone().json().then(function (d) { if (d && d.status === 'BLOCKED') window.weBlocked(d.message); }).catch(function () {});
+        if ((r.headers.get("content-type") || "").indexOf("json") >= 0) {
+          r.clone().json().then((function(d) {
+            if (d && d.status === "BLOCKED") window.weBlocked(d.message);
+          })).catch((function() {}));
         }
       } catch (e) {}
       return r;
-    });
+    }));
   };
 })();
 </script>
@@ -61,7 +60,7 @@ body{
 .top .sub{font-size:12.5px;color:var(--mute)}
 
 .list{padding:8px 18px 0;display:grid;gap:13px}
- 
+
 .card{
   background:var(--white);border:1px solid var(--line);border-radius:16px;overflow:hidden;
   text-decoration:none;color:inherit;display:flex;
@@ -83,7 +82,7 @@ body{
 .tag.close{background:#f2ece6;border-color:#ddd2c6;color:#8a7360}
 .tag.mine{background:#fdf1e2;border-color:#f0d7b6;color:#96560a}
 .tag.adm{background:#fdf6ec;border-color:#f0dcc0;color:#8a5a1c}
- 
+
 .tag.myship{background:#fff4e5;border-color:#f3d2a2;color:#a35a00}
 .tag.survey{background:#fffaf2;border-color:#e2c39b;color:#8a5a22}
 .tag.soon{background:#eef2f8;border-color:#c9d4e6;color:#34507a}
@@ -93,7 +92,7 @@ body{
 .sk div{background:#e6ded5;border-radius:16px;height:120px;animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.55}50%{opacity:.9}}
 
- 
+
 .maint{min-height:100vh;display:flex;flex-direction:column;align-items:center;
        justify-content:center;padding:40px 28px;text-align:center}
 .maint .ic{font-size:44px;color:var(--brown);margin-bottom:14px}
@@ -105,7 +104,7 @@ body{
   padding:9px 0 calc(9px + env(safe-area-inset-bottom,4px));
   box-shadow:0 -4px 16px rgba(0,0,0,.05);
 }
- 
+
 .nav a.off{opacity:.4;pointer-events:none}
 .nav a{flex:1;text-align:center;text-decoration:none;color:#b8b0a8;font-size:11px;font-weight:700}
 .nav a i{display:block;font-size:22px;margin-bottom:2px}
@@ -133,408 +132,372 @@ body{
 
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
-
-
-
 var LIFF_ID = "2009208139-8lZaYbbd";
 
-
-
 function autoLoginIfNeeded() {
-  if (typeof liff === 'undefined') return false;
-  try { if (liff.isLoggedIn()) return false; } catch (e) { return false; }
-
-  
-  if (location.search.indexOf('we_login=1') >= 0) return false;
-
-  
-  
-  if (!/\bLine\//i.test(navigator.userAgent)) return false;
-
+  if (typeof liff === "undefined") return false;
   try {
-    document.documentElement.style.background = '#efe8df';
-    if (document.body) document.body.style.visibility = 'hidden';
+    if (liff.isLoggedIn()) return false;
+  } catch (e) {
+    return false;
+  }
+  if (location.search.indexOf("we_login=1") >= 0) return false;
+  if (!/\bLine\//i.test(navigator.userAgent)) return false;
+  try {
+    document.documentElement.style.background = "#efe8df";
+    if (document.body) document.body.style.visibility = "hidden";
   } catch (e) {}
-
-  var q = location.search ? location.search + '&we_login=1' : '?we_login=1';
-  liff.login({ redirectUri: location.origin + location.pathname + q });
+  var q = location.search ? location.search + "&we_login=1" : "?we_login=1";
+  liff.login({
+    redirectUri: location.origin + location.pathname + q
+  });
   return true;
 }
+
 var GAS_URL = "https://script.google.com/macros/s/AKfycbxokzn1g38p3jcYpT5K-6bXyj4A-5BdiflcfSng-dFv34Vpa1SXkXHgQQLKiuuEnVza/exec";
 
-
-
-
-
-
-
-
-
 var MYORD_URL = "https://wanderease-api.wanderease-th.workers.dev/";
+
 var CAMPS = [];
-var MINE = {};   
-var ADMN = {};   
 
+var MINE = {};
 
-
-
+var ADMN = {};
 
 function isAdmin(hashes) {
   if (!hashes || !hashes.length) return Promise.resolve(false);
   try {
-    if (sessionStorage.getItem('we_admin') === '1') return Promise.resolve(true);
+    if (sessionStorage.getItem("we_admin") === "1") return Promise.resolve(true);
   } catch (e) {}
-
-  return new Promise(function (resolve) {
-    if (typeof liff === 'undefined' || !window.crypto || !crypto.subtle) {
-      resolve(false); return;
+  return new Promise((function(resolve) {
+    if (typeof liff === "undefined" || !window.crypto || !crypto.subtle) {
+      resolve(false);
+      return;
     }
-    liff.init({ liffId: LIFF_ID }).then(function () {
-      if (!liff.isLoggedIn()) { resolve(false); return; }
-      return liff.getProfile().then(function (p) {
-        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(p.userId))
-          .then(function (buf) {
-            var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) {
-              return ('0' + b.toString(16)).slice(-2);
-            }).join('');
-            var ok = hashes.indexOf(hex) >= 0;
-            if (ok) { try { sessionStorage.setItem('we_admin', '1'); } catch (e) {} }
-            resolve(ok);
-          });
-      });
-    }).catch(function () { resolve(false); });
-  });
+    liff.init({
+      liffId: LIFF_ID
+    }).then((function() {
+      if (!liff.isLoggedIn()) {
+        resolve(false);
+        return;
+      }
+      return liff.getProfile().then((function(p) {
+        return crypto.subtle.digest("SHA-256", (new TextEncoder).encode(p.userId)).then((function(buf) {
+          var hex = Array.prototype.map.call(new Uint8Array(buf), (function(b) {
+            return ("0" + b.toString(16)).slice(-2);
+          })).join("");
+          var ok = hashes.indexOf(hex) >= 0;
+          if (ok) {
+            try {
+              sessionStorage.setItem("we_admin", "1");
+            } catch (e) {}
+          }
+          resolve(ok);
+        }));
+      }));
+    })).catch((function() {
+      resolve(false);
+    }));
+  }));
 }
-
-
-
-
 
 function applyShopState(shop) {
   if (shop && shop.open) return;
-
   var a = document.querySelector('.nav a[href="/s"]');
   if (!a) return;
-  a.classList.add('off');
-  a.removeAttribute('href');
-  a.title = (shop && shop.note) || '即將開放';
+  a.classList.add("off");
+  a.removeAttribute("href");
+  a.title = shop && shop.note || "即將開放";
 }
 
 function guardMaintenance(m, onPass) {
-  if (!m || !m.on) { reveal(); onPass(); return; }
-  isAdmin(m.admins).then(function (admin) {
+  if (!m || !m.on) {
     reveal();
-    if (admin) onPass();
-    else showMaintenance(m);
-  });
+    onPass();
+    return;
+  }
+  isAdmin(m.admins).then((function(admin) {
+    reveal();
+    if (admin) onPass(); else showMaintenance(m);
+  }));
 }
-
-
 
 function reveal() {
-  try { document.body.style.visibility = 'visible'; } catch (e) {}
+  try {
+    document.body.style.visibility = "visible";
+  } catch (e) {}
 }
 
-
-
-setTimeout(reveal, 3000);
+setTimeout(reveal, 3e3);
 
 function showMaintenance(m) {
   reveal();
-  document.body.innerHTML =
-    '<div class="maint">' +
-    '<div class="ic"><i class="bi bi-tools"></i></div>' +
-    '<h2>系統維護中</h2>' +
-    '<p>' + String(m && m.message || '系統升級維護中，暫停服務。')
-      .replace(/[&<>]/g, function (c) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c];
-      }) + '</p></div>';
+  document.body.innerHTML = '<div class="maint">' + '<div class="ic"><i class="bi bi-tools"></i></div>' + "<h2>系統維護中</h2>" + "<p>" + String(m && m.message || "系統升級維護中，暫停服務。").replace(/[&<>]/g, (function(c) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;"
+    }[c];
+  })) + "</p></div>";
 }
 
 function esc(s) {
-  return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
-    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
-  });
+  return String(s == null ? "" : s).replace(/[&<>"]/g, (function(c) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;"
+    }[c];
+  }));
 }
 
- 
 function fmtDue(iso) {
-  if (!iso) return '';
+  if (!iso) return "";
   var d = new Date(iso);
-  if (isNaN(d)) return '';
-  var p = function (n) { return (n < 10 ? '0' : '') + n; };
-  return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  if (isNaN(d)) return "";
+  var p = function(n) {
+    return (n < 10 ? "0" : "") + n;
+  };
+  return d.getMonth() + 1 + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
 }
 
- 
 function fmtDay(iso) {
-  if (!iso) return '';
+  if (!iso) return "";
   var d = new Date(iso);
-  if (isNaN(d)) return '';
-  return (d.getMonth() + 1) + '/' + d.getDate();
+  if (isNaN(d)) return "";
+  return d.getMonth() + 1 + "/" + d.getDate();
 }
-
-
 
 function campClosed(c) {
   if (!c) return true;
-  if (c.state !== '開放收單') return true;
+  if (c.state !== "開放收單") return true;
   if (!c.due) return false;
   var t = new Date(c.due).getTime();
   if (isNaN(t)) return false;
   return Date.now() >= t;
 }
 
-
-
 function startAt(c) {
   if (!c || !c.start) return 0;
   var t = new Date(c.start).getTime();
   return isNaN(t) ? 0 : t;
 }
+
 function campWaitingRaw(c) {
   var t = startAt(c);
   return t > 0 && Date.now() < t && !campClosed(c);
 }
 
- 
 function campEarly(c) {
   return !!(myHash && c && (c.early || []).indexOf(myHash) >= 0);
 }
-
-
 
 function campWaiting(c) {
   if (campEarly(c)) return false;
   return campWaitingRaw(c);
 }
 
-
-
 var ADMIN_HASHES = [];
+
 var previewAdmin = false;
 
+var myHash = "";
 
-
-
-var myHash = '';
-try { if (sessionStorage.getItem('we_admin') === '1') previewAdmin = true; } catch (e) {}
+try {
+  if (sessionStorage.getItem("we_admin") === "1") previewAdmin = true;
+} catch (e) {}
 
 function checkPreviewAdmin(uid) {
-  
   if (myHash || !uid) return;
-  if (!window.crypto || !crypto.subtle || typeof TextEncoder === 'undefined') return;
-  crypto.subtle.digest('SHA-256', new TextEncoder().encode(uid)).then(function (buf) {
-    var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) {
-      return ('0' + b.toString(16)).slice(-2);
-    }).join('');
+  if (!window.crypto || !crypto.subtle || typeof TextEncoder === "undefined") return;
+  crypto.subtle.digest("SHA-256", (new TextEncoder).encode(uid)).then((function(buf) {
+    var hex = Array.prototype.map.call(new Uint8Array(buf), (function(b) {
+      return ("0" + b.toString(16)).slice(-2);
+    })).join("");
     myHash = hex;
     if (ADMIN_HASHES.indexOf(hex) >= 0) {
       previewAdmin = true;
-      try { sessionStorage.setItem('we_admin', '1'); } catch (e) {}
+      try {
+        sessionStorage.setItem("we_admin", "1");
+      } catch (e) {}
     }
-    
     if (CAMPS.length) render();
-  }).catch(function () {});
+  })).catch((function() {}));
 }
-
-
 
 var edgeTimer = null;
+
 function armEdgeTimer() {
-  if (edgeTimer) { clearTimeout(edgeTimer); edgeTimer = null; }
+  if (edgeTimer) {
+    clearTimeout(edgeTimer);
+    edgeTimer = null;
+  }
   var now = Date.now(), next = 0;
-  CAMPS.forEach(function (c) {
-    [startAt(c), (c && c.due) ? new Date(c.due).getTime() : 0].forEach(function (t) {
+  CAMPS.forEach((function(c) {
+    [ startAt(c), c && c.due ? new Date(c.due).getTime() : 0 ].forEach((function(t) {
       if (t && !isNaN(t) && t > now && (!next || t < next)) next = t;
-    });
-  });
+    }));
+  }));
   if (!next) return;
-  var MAX = 6 * 3600 * 1000;
+  var MAX = 6 * 3600 * 1e3;
   var ms = next - now;
-  edgeTimer = setTimeout(function () {
+  edgeTimer = setTimeout((function() {
     edgeTimer = null;
     render();
-  }, (ms > MAX) ? MAX : (ms + 500));
+  }), ms > MAX ? MAX : ms + 500);
 }
 
-document.addEventListener('visibilitychange', function () {
+document.addEventListener("visibilitychange", (function() {
   if (!document.hidden && CAMPS.length) render();
-});
+}));
 
 function render() {
-  var list = document.getElementById('list');
-  document.getElementById('sk').style.display = 'none';
+  var list = document.getElementById("list");
+  document.getElementById("sk").style.display = "none";
   armEdgeTimer();
-
-  
-  
-  var rank = function (c) { return campWaiting(c) ? 1 : (campClosed(c) ? 2 : 0); };
-  var shown = CAMPS
-    .filter(function (c) { return previewAdmin || !campWaiting(c); })
-    .map(function (c, i) { return { c: c, i: i }; })
-    .sort(function (a, b) { return (rank(a.c) - rank(b.c)) || (a.i - b.i); })
-    .map(function (x) { return x.c; });
-
+  var rank = function(c) {
+    return campWaiting(c) ? 1 : campClosed(c) ? 2 : 0;
+  };
+  var shown = CAMPS.filter((function(c) {
+    return previewAdmin || !campWaiting(c);
+  })).map((function(c, i) {
+    return {
+      c: c,
+      i: i
+    };
+  })).sort((function(a, b) {
+    return rank(a.c) - rank(b.c) || a.i - b.i;
+  })).map((function(x) {
+    return x.c;
+  }));
   if (!shown.length) {
     list.innerHTML = '<div class="empty">目前沒有開放中的團。<br>新的團開放時會在社群通知你。</div>';
-    document.getElementById('sub').textContent = '';
+    document.getElementById("sub").textContent = "";
     return;
   }
-
-  var open = shown.filter(function (c) { return !campClosed(c) && !campWaiting(c); }).length;
-  document.getElementById('sub').textContent =
-    open ? (open + ' 團開放中') : '目前沒有開放中的團';
-
-
-  list.innerHTML = shown.map(function (c) {
+  var open = shown.filter((function(c) {
+    return !campClosed(c) && !campWaiting(c);
+  })).length;
+  document.getElementById("sub").textContent = open ? open + " 團開放中" : "目前沒有開放中的團";
+  list.innerHTML = shown.map((function(c) {
     var closed = campClosed(c);
     var waiting = campWaiting(c);
     var n = (c.products || []).length;
-    
     var my = !!c.myship;
-    var href = my ? (closed ? '' : ' href="' + esc(c.myship) + '"') : ' href="/o/' + encodeURIComponent(c.id) + '"';
-    return '<a class="card' + (closed ? ' closed' : '') + '"' + href + '>' +
-      (c.cover
-        ? '<img src="' + esc(c.cover) + '" alt="" loading="lazy">'
-        : '<div class="noimg"><i class="bi bi-bag"></i></div>') +
-      '<div class="b"><b>' + esc(c.name) + '</b>' +
-      '<s>' + esc(c.brand) + (my ? '' : ' · ' + n + ' 個商品') + '</s>' +
-      '<div class="tags">' +
-        (my ? '<span class="tag myship">賣貨便下單</span>' : '') +
-        (c.mode === '意願調查' ? '<span class="tag survey">意願調查・不用付款</span>' : '') +
-        (campEarly(c) && campWaitingRaw(c)
-          ? '<span class="tag soon">提前開放給你・' + esc(fmtDue(c.start)) + ' 正式開放</span>'
-          : waiting
-          ? '<span class="tag soon">預覽・' + esc(fmtDue(c.start)) + ' 開放</span>'
-          : closed
-            ? '<span class="tag close">' + esc(fmtDay(c.due)) + ' 已截止</span>'
-            : '<span class="tag open">收單至 ' + esc(fmtDue(c.due)) + '</span>') +
-        (MINE[c.id] ? '<span class="tag mine">已填單</span>'
-          : ADMN[c.id] ? '<span class="tag adm">已有小幫手代加的品項</span>' : '') +
-      '</div></div></a>';
-  }).join('');
+    var href = my ? closed ? "" : ' href="' + esc(c.myship) + '"' : ' href="/o/' + encodeURIComponent(c.id) + '"';
+    return '<a class="card' + (closed ? " closed" : "") + '"' + href + ">" + (c.cover ? '<img src="' + esc(c.cover) + '" alt="" loading="lazy">' : '<div class="noimg"><i class="bi bi-bag"></i></div>') + '<div class="b"><b>' + esc(c.name) + "</b>" + "<s>" + esc(c.brand) + (my ? "" : " · " + n + " 個商品") + "</s>" + '<div class="tags">' + (my ? '<span class="tag myship">賣貨便下單</span>' : "") + (c.mode === "意願調查" ? '<span class="tag survey">意願調查・不用付款</span>' : "") + (campEarly(c) && campWaitingRaw(c) ? '<span class="tag soon">提前開放給你・' + esc(fmtDue(c.start)) + " 正式開放</span>" : waiting ? '<span class="tag soon">預覽・' + esc(fmtDue(c.start)) + " 開放</span>" : closed ? '<span class="tag close">' + esc(fmtDay(c.due)) + " 已截止</span>" : '<span class="tag open">收單至 ' + esc(fmtDue(c.due)) + "</span>") + (MINE[c.id] ? '<span class="tag mine">已填單</span>' : ADMN[c.id] ? '<span class="tag adm">已有小幫手代加的品項</span>' : "") + "</div></div></a>";
+  })).join("");
 }
 
- 
-fetch('/data/campaigns.json', { cache: 'no-cache' })
-  .then(function (r) { return r.ok ? r.json() : null; })
-  .then(function (d) {
-    guardMaintenance(d && d.maintenance, function () {
-      applyShopState(d && d.shop);
-      CAMPS = (d && d.campaigns) ? d.campaigns : [];
-      
-      ADMIN_HASHES = (d && d.admins) ||
-                     (d && d.maintenance && d.maintenance.admins) || [];
-      try { checkPreviewAdmin(localStorage.getItem('we_uid')); } catch (e) {}
-      render();
-    });
-  })
-  .catch(function () {
-    CAMPS = [];
+fetch("/data/campaigns.json", {
+  cache: "no-cache"
+}).then((function(r) {
+  return r.ok ? r.json() : null;
+})).then((function(d) {
+  guardMaintenance(d && d.maintenance, (function() {
+    applyShopState(d && d.shop);
+    CAMPS = d && d.campaigns ? d.campaigns : [];
+    ADMIN_HASHES = d && d.admins || d && d.maintenance && d.maintenance.admins || [];
+    try {
+      checkPreviewAdmin(localStorage.getItem("we_uid"));
+    } catch (e) {}
     render();
-  });
+  }));
+})).catch((function() {
+  CAMPS = [];
+  render();
+}));
 
-
-
-(function () {
-  
+(function() {
   try {
-    (JSON.parse(sessionStorage.getItem('we_ordered') || '[]'))
-      .forEach(function (x) { MINE[x] = 1; });
+    JSON.parse(sessionStorage.getItem("we_ordered") || "[]").forEach((function(x) {
+      MINE[x] = 1;
+    }));
   } catch (e) {}
-
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
   var early = null;
-  try { early = localStorage.getItem('we_uid'); } catch (e) {}
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
+  try {
+    early = localStorage.getItem("we_uid");
+  } catch (e) {}
   if (early) {
     try {
-      var idx0 = JSON.parse(sessionStorage.getItem('we_ordered_idx') || 'null');
-      if (idx0 && idx0.uid === early && Date.now() - idx0.at < 300000) {
-        (idx0.codes || []).forEach(function (c) { MINE[c] = 1; });
-        (idx0.adminCodes || []).forEach(function (c) { ADMN[c] = 1; });
+      var idx0 = JSON.parse(sessionStorage.getItem("we_ordered_idx") || "null");
+      if (idx0 && idx0.uid === early && Date.now() - idx0.at < 3e5) {
+        (idx0.codes || []).forEach((function(c) {
+          MINE[c] = 1;
+        }));
+        (idx0.adminCodes || []).forEach((function(c) {
+          ADMN[c] = 1;
+        }));
       }
     } catch (e) {}
-    setTimeout(function () { loadMine(early); }, 400);
+    setTimeout((function() {
+      loadMine(early);
+    }), 400);
   }
-
-  if (typeof liff === 'undefined') return;
-  liff.init({ liffId: LIFF_ID }).then(function () {
+  if (typeof liff === "undefined") return;
+  liff.init({
+    liffId: LIFF_ID
+  }).then((function() {
     if (autoLoginIfNeeded()) return;
     if (!liff.isLoggedIn()) return;
-    return liff.getProfile().then(function (p) {
+    return liff.getProfile().then((function(p) {
       var me = {};
-      try { me = JSON.parse(sessionStorage.getItem('we_me') || '{}'); } catch (e) {}
+      try {
+        me = JSON.parse(sessionStorage.getItem("we_me") || "{}");
+      } catch (e) {}
       me.uid = p.userId;
       me.lineName = p.displayName;
-      
       if (!me.name && !me.bound) me.name = p.displayName;
-      try { sessionStorage.setItem('we_me', JSON.stringify(me)); } catch (e) {}
-      
-      try { localStorage.setItem('we_uid', p.userId); } catch (e) {}
-      
+      try {
+        sessionStorage.setItem("we_me", JSON.stringify(me));
+      } catch (e) {}
+      try {
+        localStorage.setItem("we_uid", p.userId);
+      } catch (e) {}
       checkPreviewAdmin(p.userId);
-      if (early === p.userId) return;   
-      setTimeout(function () { loadMine(me.uid); }, 400);
-    });
-  }).catch(function () {});
-
-   
-  
-
+      if (early === p.userId) return;
+      setTimeout((function() {
+        loadMine(me.uid);
+      }), 400);
+    }));
+  })).catch((function() {}));
   function loadMine(uid) {
-    
     try {
-      var idx = JSON.parse(sessionStorage.getItem('we_ordered_idx') || 'null');
-      if (idx && idx.uid === uid && Date.now() - idx.at < 300000) {
-        (idx.codes || []).forEach(function (c) { MINE[c] = 1; });
-        (idx.adminCodes || []).forEach(function (c) { ADMN[c] = 1; });
+      var idx = JSON.parse(sessionStorage.getItem("we_ordered_idx") || "null");
+      if (idx && idx.uid === uid && Date.now() - idx.at < 3e5) {
+        (idx.codes || []).forEach((function(c) {
+          MINE[c] = 1;
+        }));
+        (idx.adminCodes || []).forEach((function(c) {
+          ADMN[c] = 1;
+        }));
         if (CAMPS.length) render();
       }
     } catch (e) {}
-
-    
-    fetch(MYORD_URL + '?action=campaignMyOrdered&lineUid=' + encodeURIComponent(uid))
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!d || !d.codes) return;
-        d.codes.forEach(function (c) { MINE[c] = 1; });
-        ADMN = {};
-        (d.adminCodes || []).forEach(function (c) { ADMN[c] = 1; });
-        try {
-          sessionStorage.setItem('we_ordered', JSON.stringify(d.codes));
-          sessionStorage.setItem('we_ordered_idx', JSON.stringify({
-            at: Date.now(), uid: uid, codes: d.codes, adminCodes: d.adminCodes || [], failed: !!d.failed
-          }));
-        } catch (e) {}
-        if (CAMPS.length) render();
-      })
-      .catch(function () {});
+    fetch(MYORD_URL + "?action=campaignMyOrdered&lineUid=" + encodeURIComponent(uid)).then((function(r) {
+      return r.json();
+    })).then((function(d) {
+      if (!d || !d.codes) return;
+      d.codes.forEach((function(c) {
+        MINE[c] = 1;
+      }));
+      ADMN = {};
+      (d.adminCodes || []).forEach((function(c) {
+        ADMN[c] = 1;
+      }));
+      try {
+        sessionStorage.setItem("we_ordered", JSON.stringify(d.codes));
+        sessionStorage.setItem("we_ordered_idx", JSON.stringify({
+          at: Date.now(),
+          uid: uid,
+          codes: d.codes,
+          adminCodes: d.adminCodes || [],
+          failed: !!d.failed
+        }));
+      } catch (e) {}
+      if (CAMPS.length) render();
+    })).catch((function() {}));
   }
 })();
 </script>
