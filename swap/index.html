@@ -403,8 +403,10 @@ async function reportSend(id){
 /* ───────── 意見回饋（2026-12-19） ───────── */
 var FBS = 0;
 function fbEntry(){
+  var f = D && D.myFb;
+  var sub = f ? '你給過意見了' + (f.stars ? '（' + "★★★★★".slice(0, f.stars) + '）' : '') + '・點這裡看或修改' : '好用、不好用、想要什麼功能都可以說';
   return '<div class="card fbin" role="button" tabindex="0" onclick="fbOpen()"><span class="ic">💬</span><span class="tx"><b>給 Wander Swap 一點意見</b>' +
-    '<s>好用、不好用、想要什麼功能都可以說</s></span><span style="color:#c9bfb4">›</span></div>';
+    '<s>' + esc(sub) + '</s></span><span style="color:#c9bfb4">›</span></div>';
 }
 function fbStars(n){
   FBS = n;
@@ -413,20 +415,22 @@ function fbStars(n){
   document.getElementById("fbStT").textContent = t[n] || "點星星評分";
 }
 function fbOpen(){
+  var f = (D && D.myFb) || { stars: 0, good: "", bad: "", want: "" };
   FBS = 0;
   var st = ""; for (var i = 1; i <= 5; i++) st += '<span onclick="fbStars(' + i + ')">★</span>';
-  dlg('<h3>意見回饋</h3>' +
+  dlg('<h3>意見回饋</h3>' + (D && D.myFb ? '<div class="hint" style="margin-top:-4px">你在 ' + day(D.myFb.upd) + ' 給過意見，改完按「儲存修改」會換掉上次的內容。</div>' : '') +
     '<div class="fbq" style="margin-top:0">整體用起來</div><div class="stars" id="fbSt">' + st + '</div><div class="hint" id="fbStT" style="margin-top:0">點星星評分</div>' +
-    '<div class="fbq">哪裡好用</div><textarea id="fbGood" maxlength="500" style="min-height:62px"></textarea>' +
-    '<div class="fbq">哪裡不好用、卡住的地方</div><textarea id="fbBad" maxlength="500" style="min-height:62px"></textarea>' +
-    '<div class="fbq">之後希望有什麼功能</div><textarea id="fbWant" maxlength="500" style="min-height:62px"></textarea>' +
-    '<div class="hint">每一格都可以空白，選星數或寫一格就能送出。之後有新想法也可以再送。</div><div id="dErr"></div>' +
-    '<div class="dlgb"><button class="btn ol" onclick="dlgClose()">取消</button><button class="btn" onclick="fbSend()">送出</button></div>');
+    '<div class="fbq">哪裡好用</div><textarea id="fbGood" maxlength="500" style="min-height:62px">' + esc(f.good) + '</textarea>' +
+    '<div class="fbq">哪裡不好用、卡住的地方</div><textarea id="fbBad" maxlength="500" style="min-height:62px">' + esc(f.bad) + '</textarea>' +
+    '<div class="fbq">之後希望有什麼功能</div><textarea id="fbWant" maxlength="500" style="min-height:62px">' + esc(f.want) + '</textarea>' +
+    '<div class="hint">每一格都可以空白，選星數或寫一格就能送出。之後有新想法可以回來修改。</div><div id="dErr"></div>' +
+    '<div class="dlgb"><button class="btn ol" onclick="dlgClose()">取消</button><button class="btn" onclick="fbSend()">' + (D && D.myFb ? '儲存修改' : '送出') + '</button></div>');
+  fbStars(f.stars || 0);
 }
 async function fbSend(){
   var v = function(id){ return document.getElementById(id).value; };
   await act({ op: "feedback", stars: FBS, good: v("fbGood"), bad: v("fbBad"), want: v("fbWant") },
-    function(){ dlgClose(); alertBox("謝謝你的意見！Wander Ease 都會看。"); }, document.getElementById("dErr"));
+    function(){ dlgClose(); alertBox("謝謝你的意見！Wander Ease 都會看。之後想改，再點一次「給 Wander Swap 一點意見」就可以。"); }, document.getElementById("dErr"));
 }
 
 /* ───────── 共用 ───────── */
