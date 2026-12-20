@@ -121,7 +121,7 @@ function col(k){ var c = (D && D.cfg.colors || []).filter(function(x){ return x.
 function cn(k){ var c = col(k); return (c.img ? '<img src="' + esc(c.img) + '" alt="" style="width:22px;height:22px;border-radius:5px;object-fit:cover;vertical-align:-6px;margin-right:4px;border:1px solid rgba(0,0,0,.12)">' : '<i class="sw" style="background:' + esc(c.hex) + '"></i>') + esc(c.name); }
 function fill(t){ var l = D.lim || {}; return String(t).replace(/\{回覆小時\}/g, l.reply).replace(/\{聯絡天數\}/g, l.contact).replace(/\{回報天數\}/g, l.report).replace(/\{上限\}/g, l.cap); }
 function multi(t){ return esc(t).replace(/\n/g, "<br>"); }
-function buyerTag(b){ return b ? '<span class="tag y">在Wander Ease購買過商品</span>' : '<span class="tag">未在Wander Ease購買過商品</span>'; }
+function buyerTag(b, pend){ return b ? '<span class="tag y">在Wander Ease購買過商品</span>' : pend ? '<span class="tag">身分確認中</span>' : '<span class="tag">未在Wander Ease購買過商品</span>'; }
 
 // 後台預覽（we-admin /swap_preview，放在頁面設定旁邊的 iframe）：不登入、不打 API，畫面資料由後台用 postMessage 傳進來
 var PREVIEW = /swap_preview/.test(location.pathname);
@@ -312,8 +312,9 @@ function invRender(){
   if (I.gets.length > 1) h += '<div class="hint" style="margin-top:8px">你要換他的</div><div class="pick">' + I.gets.map(function(k){ return '<button class="' + (k === I.get ? "on" : "") + '" onclick="INV.get=\'' + k + '\';invRender()">' + cn(k) + '</button>'; }).join("") + '</div>';
   if (I.gives.length > 1) h += '<div class="hint" style="margin-top:8px">你要給他的</div><div class="pick">' + I.gives.map(function(k){ return '<button class="' + (k === I.give ? "on" : "") + '" onclick="INV.give=\'' + k + '\';invRender()">' + cn(k) + (I.x.wants.indexOf(k) >= 0 ? " ⭐" : "") + '</button>'; }).join("") + '</div>';
   h += '<div style="font-size:14px;margin-top:8px">你給 ' + cn(I.give) + '　換他的 ' + cn(I.get) + '</div>';
-  h += '<div class="who"><b>' + esc(p.nick) + '</b>' + buyerTag(p.buyer) + '<br>成交 ' + p.done + ' 次 · 最近上線：' + esc(p.seen) + '</div>';
-  if (!p.buyer) h += '<div class="warn">我們沒有對方的購買紀錄，無法確認身分；建議先確認對方帳號，或約面交。</div>';
+  h += '<div class="who"><b>' + esc(p.nick) + '</b>' + buyerTag(p.buyer, p.pend) + '<br>成交 ' + p.done + ' 次 · 最近上線：' + esc(p.seen) + '</div>';
+  if (!p.buyer && p.pend) h += '<div class="warn">正在確認對方的購買紀錄，通常幾分鐘內就會更新；建議先確認對方帳號。</div>';
+  else if (!p.buyer) h += '<div class="warn">我們沒有對方的購買紀錄，無法確認身分；建議先確認對方帳號，或約面交。</div>';
   if (!theyWant) h += '<div class="warn">對方沒有登記想要 ' + esc(col(I.give).name) + '，可能會婉拒。</div>';
   h += '<div class="hint">送出後要等對方接受，才會互相看到聯絡方式。對方 ' + D.lim.reply + ' 小時內沒回就自動失效。<br>購買紀錄只代表有沒有在Wander Ease買過，不代表擔保。</div>' +
     '<div id="dErr"></div><div class="dlgb"><button class="btn ol" onclick="dlgClose()">取消</button><button class="btn" onclick="inviteSend()">送出邀請</button></div>';
@@ -349,7 +350,7 @@ function contactHtml(c, note){
   return '<div class="ct"><b>對方的聯絡方式</b>' + (note ? '<span class="hint">（' + note + '）</span>' : '') + '<br>' + a.join("<br>") + '</div>';
 }
 function dealHtml(d){
-  var o = d.other, tagH = o.buyer === undefined ? "" : buyerTag(o.buyer);
+  var o = d.other, tagH = o.buyer === undefined ? "" : buyerTag(o.buyer, o.pend);
   var trade = d.st === "pending" && d.role === "b" ? '想用 ' + cn(d.theirs) + ' 換你的 ' + cn(d.mine)
     : '我的 ' + cn(d.mine) + (d.st === "pending" ? " → " : " ⇄ ") + '他的 ' + cn(d.theirs);
   var h = '<div class="card' + (d.st === "pending" && d.role === "b" ? " best" : d.st === "active" ? " act" : "") + '"><div><span class="nm">' + esc(o.nick) + '</span>' + tagH + '</div>' +
@@ -357,12 +358,12 @@ function dealHtml(d){
   var f = "";
   if (d.st === "pending" && d.role === "b") {
     f = '<span class="st wait">剩 ' + d.left + ' 小時回覆</span><span><button class="btn sm ol" onclick="ask(' + d.id + ',\'decline\')">婉拒</button> <button class="btn sm" onclick="ask(' + d.id + ',\'accept\')">接受</button></span>';
-    if (o.buyer === false) h += '<div class="warn">我們沒有對方的購買紀錄，無法確認身分；建議先確認對方帳號，或約面交。</div>';
+    if (o.buyer === false && !o.pend) h += '<div class="warn">我們沒有對方的購買紀錄，無法確認身分；建議先確認對方帳號，或約面交。</div>';
   } else if (d.st === "pending") {
     f = '<span class="st wait">等對方回覆 · 剩 ' + d.left + ' 小時</span><button class="btn sm ol" onclick="ask(' + d.id + ',\'withdraw\')">撤回</button>';
   } else if (d.st === "active") {
     h += contactHtml(d.contact);
-    if (o.buyer === false) h += '<div class="warn">對方沒有在Wander Ease購買過商品，我們無法確認身分，建議面交或先確認對方的帳號。</div>';
+    if (o.buyer === false && !o.pend) h += '<div class="warn">對方沒有在Wander Ease購買過商品，我們無法確認身分，建議面交或先確認對方的帳號。</div>';
     var s = d.myOk ? "你已按成交，等對方" : d.theirOk ? "對方已按成交，等你" : "接洽中";
     f = '<span class="st ing">' + s + '</span><span><button class="btn sm ol" onclick="ask(' + d.id + ',\'cancel\')">取消</button> ' +
       (d.myOk ? "" : '<button class="btn sm gr" onclick="ask(' + d.id + ',\'ok\')">成交</button> ') +
