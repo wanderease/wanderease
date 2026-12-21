@@ -103,7 +103,7 @@ details summary{cursor:pointer;font-size:13px;color:#6b5d52;font-weight:700;marg
       <button data-t="mine" onclick="tab('mine')">我的交換<span id="todo"></span></button>
     </div>
   </div>
-  <div id="testbar" style="display:none;background:#fff;color:var(--brown);border:1px dashed var(--brown);border-radius:10px;font-size:12.5px;padding:6px 12px;margin:12px 16px 0">🔧 管理員測試中：客人看不到這一頁（後台狀態是「關閉」）</div>
+  <div id="testbar" style="display:none;background:#fff;color:var(--brown);border:1px dashed var(--brown);border-radius:10px;font-size:12.5px;padding:6px 12px;margin:12px 16px 0"></div>
   <div id="nonote" style="display:none;background:var(--warnbg);color:var(--warn);border:1px solid #f0d9b5;border-radius:10px;font-size:12.5px;padding:8px 12px;margin:12px 16px 0;line-height:1.5">此登記頁面不會有通知功能，請記得要自己回來查看有沒有任何配對或邀請。</div>
   <div class="bd" id="bd"><div class="load">載入中…</div></div>
 </div>
@@ -192,7 +192,9 @@ function setData(d, first){
   document.getElementById("tabs").style.display = "flex";
   var nn = document.getElementById("nonote");
   nn.textContent = fill(d.cfg.notice || ""); nn.style.display = d.cfg.notice ? "block" : "none";
-  document.getElementById("testbar").style.display = d.cfg.test ? "block" : "none";
+  var tb = document.getElementById("testbar");   // 文字用程式放：分享預覽才不會抓到這句
+  tb.textContent = d.cfg.test ? "🔧 管理員測試中：客人看不到這一頁（後台狀態是「關閉」）" : "";
+  tb.style.display = d.cfg.test ? "block" : "none";
   if (!d.me || d.me.fresh) T = "reg";
   document.getElementById("todo").innerHTML = d.todo ? '<span class="dot">' + d.todo + '</span>' : "";
   render();
