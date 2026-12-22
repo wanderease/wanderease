@@ -213,7 +213,7 @@ function render(){
 function form(){
   if (FORM) return FORM;
   var m = D.me || {};
-  FORM = { have: Object.assign({}, m.have || {}), want: Object.assign({}, m.want || {}), nick: m.nick || "", ig: m.ig || "", th: m.th || "", line: m.line || "", only_buyer: !!m.only_buyer, agree: !m.fresh };
+  FORM = { have: Object.assign({}, m.have || {}), want: Object.assign({}, m.want || {}), nick: m.nick || "", ig: m.ig || "", th: m.th || "", line: m.line || "", only_buyer: !!m.only_buyer, notify: m.notify !== false, agree: !m.fresh };
   return FORM;
 }
 function sum(o){ var n = 0; Object.keys(o).forEach(function(k){ n += Number(o[k]) || 0; }); return n; }
@@ -241,6 +241,8 @@ function regHtml(){
   h += '<div class="box info"><div class="boxh"><span class="badge">暱稱</span><span class="boxt">清單上別人看到的名字</span></div>' + fld("", "nick", "最多 12 個字") + '</div>';
   h += '<div class="box info"><label class="chk" style="margin:0"><input type="checkbox" ' + (F.only_buyer ? "checked" : "") + ' onchange="FORM.only_buyer=this.checked">' +
     '<span>只接受在Wander Ease購買過商品的人邀請<br><span class="hint" style="margin:0">勾了之後，沒有購買紀錄的人在清單上看不到你，也不能邀請你；你自己還是可以邀請任何人。</span></span></label></div>';
+  h += '<div class="box info"><label class="chk" style="margin:0"><input type="checkbox" ' + (F.notify ? "checked" : "") + ' onchange="FORM.notify=this.checked">' +
+    '<span>有新的配對時，用 LINE 提醒我<br><span class="hint" style="margin:0">同一組配對只會提醒一次，不會重複通知。要先加 Wander Ease 官方 LINE 好友才收得到。</span></span></label></div>';
   h += rulesHtml();
   if (fresh) h += '<label class="chk"><input type="checkbox" ' + (F.agree ? "checked" : "") + ' onchange="FORM.agree=this.checked"><span>我已閱讀並同意上面的規則</span></label>';
   h += '<div id="regErr"></div><button class="btn block" onclick="save()">' + (fresh ? "送出登記" : "儲存") + '</button>';
@@ -264,7 +266,7 @@ function st(w, k, d){
 async function save(){
   var F = form(), e = document.getElementById("regErr");
   if ((!D.me || D.me.fresh) && !F.agree) { e.innerHTML = '<div class="err">請先勾選「我已閱讀並同意上面的規則」</div>'; return; }
-  await act({ op: "save", have: F.have, want: F.want, nick: F.nick, ig: F.ig, th: F.th, line: F.line, only_buyer: F.only_buyer ? "1" : "0" }, function(){
+  await act({ op: "save", have: F.have, want: F.want, nick: F.nick, ig: F.ig, th: F.th, line: F.line, only_buyer: F.only_buyer ? "1" : "0", notify: F.notify ? "1" : "0" }, function(){
     FORM = null; alertBox("已儲存登記" + (D.cfg.state === "open" ? "，可以到「找人交換」看看配對" : "。目前只開放登記，開放交換後會在 LINE 群組公告"));
   }, e);
 }
