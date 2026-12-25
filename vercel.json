@@ -1,16 +1,16 @@
 {
   "rewrites": [
     {
+      "source": "/p/:code",
+      "destination": "/p/:code.html"
+    },
+    {
       "source": "/swap",
       "destination": "https://wanderease-api.wanderease-th.workers.dev/swapPage"
     },
     {
       "source": "/swap/",
       "destination": "https://wanderease-api.wanderease-th.workers.dev/swapPage"
-    },
-    {
-      "source": "/p/:code",
-      "destination": "/p/:code.html"
     },
     {
       "source": "/o/:code",
