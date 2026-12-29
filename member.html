@@ -601,6 +601,8 @@
               <div id="shipModuleArea"></div>
             </div>
             <div id="shipEmpty" style="display:none;text-align:center;padding:30px 16px;color:#888;font-size:13px;font-weight:600;background:#fff;border-radius:12px;margin-bottom:7px;">🚚 目前沒有需要下單的出貨內容</div>
+            
+            <div id="shipNotice"></div>
             <div id="unshipListSection"></div>
             <div id="shipHistorySection"></div>
           </div>
@@ -1247,6 +1249,32 @@ function renderMemberRest(d) {
     restShowError(e.message);
   }
 }
+
+function loadShipNotice() {
+  fetch(CORE_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body: new URLSearchParams({
+      action: "noticeList",
+      cat: "ship"
+    })
+  }).then((function(r) {
+    return r.json();
+  })).then((function(j) {
+    var box = document.getElementById("shipNotice");
+    if (!box || !j || j.status !== "SUCCESS" || !Array.isArray(j.data) || !j.data.length) return;
+    box.innerHTML = j.data.map((function(n) {
+      var warn = n.tone === "warn";
+      var d = n.upd ? new Date(n.upd) : null;
+      var when = d ? d.getMonth() + 1 + "/" + d.getDate() + " 更新" : "";
+      return '<div style="border-radius:12px;padding:11px 13px;margin-bottom:7px;line-height:1.6;' + (warn ? "background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;" : "background:#eef6f0;border:1px solid #cfe5d6;color:#2f6b45;") + '">' + '<div style="font-weight:700;font-size:14px;">' + (warn ? "⚠️ " : "📦 ") + escHTML(n.title) + "</div>" + (n.body ? '<div style="font-size:13px;white-space:pre-wrap;margin-top:2px;">' + escHTML(n.body) + "</div>" : "") + (when ? '<div style="font-size:11px;opacity:.7;margin-top:4px;">' + when + "</div>" : "") + "</div>";
+    })).join("");
+  })).catch((function() {}));
+}
+
+loadShipNotice();
 
 async function checkMemberStatus() {
   try {
