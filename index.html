@@ -136,6 +136,7 @@ body{
     <a class="tile" id="swapTile" href="/swap/" style="display:none">
       <div class="ic" style="background:#f3e6e0;color:#8a4f3a"><i class="bi bi-arrow-left-right"></i></div>
       <div class="tx"><b id="swapName">Wander Swap</b><s id="swapSub"></s></div>
+      <span id="swapBadge" style="display:none;background:#dc2626;color:#fff;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap;margin-right:4px"></span>
       <i class="bi bi-chevron-right ar"></i>
     </a>
   </div>
@@ -272,7 +273,6 @@ WE.loadCampaigns().then((function(d) {
   if (!d) return;
   guardMaintenance(d.maintenance, (function() {
     applyShopState(d.shop);
-    lobbySwap();
     if (!d.campaigns) return;
     LOBBY_CAMPS = d.campaigns;
     paintCount();
@@ -283,7 +283,40 @@ WE.loadCampaigns().then((function(d) {
   }));
 }));
 
+var SWAP_ST = null;
+
+function swapPaint(d) {
+  var tile = document.getElementById("swapTile");
+  if (!tile) return;
+  if (!d || !d.visible || d.test) {
+    tile.style.display = "none";
+    SWAP_ST = null;
+    return;
+  }
+  SWAP_ST = d;
+  var st = d.state === "register" ? "開放登記中" : "開放交換中";
+  document.getElementById("swapName").textContent = d.brand || "Wander Swap";
+  document.getElementById("swapSub").textContent = (d.title ? d.title + "・" : "") + st;
+  tile.style.display = "";
+}
+
+function swapBadge(todo) {
+  var b = document.getElementById("swapBadge");
+  if (!b) return;
+  var t = todo || {};
+  var txt = t.inv ? t.inv + " 個邀請" : t.ok ? "等你按成交" : "";
+  b.textContent = txt;
+  b.style.display = txt ? "" : "none";
+}
+
 function lobbySwap() {
+  try {
+    var c = JSON.parse(localStorage.getItem("we_swap") || "null");
+    if (c && c.at > Date.now() - 7 * 864e5) {
+      swapPaint(c.d);
+      if (c.todo && c.todoAt > Date.now() - 6 * 36e5) swapBadge(c.todo);
+    }
+  } catch (e) {}
   fetch(MYORD_URL, {
     method: "POST",
     headers: {
@@ -296,13 +329,59 @@ function lobbySwap() {
     return r.json();
   })).then((function(j) {
     var d = j && j.status === "SUCCESS" && j.data;
-    if (!d || !d.visible || d.test) return;
-    var st = d.state === "register" ? "開放登記中" : "開放交換中";
-    document.getElementById("swapName").textContent = d.brand || "Wander Swap";
-    document.getElementById("swapSub").textContent = (d.title ? d.title + "・" : "") + st;
-    document.getElementById("swapTile").style.display = "";
+    if (!d) return;
+    swapPaint(d);
+    if (!SWAP_ST) swapBadge(null);
+    try {
+      var prev = JSON.parse(localStorage.getItem("we_swap") || "null") || {};
+      localStorage.setItem("we_swap", JSON.stringify({
+        at: Date.now(),
+        d: {
+          visible: d.visible,
+          test: d.test,
+          state: d.state,
+          brand: d.brand,
+          title: d.title
+        },
+        todo: SWAP_ST ? prev.todo : null,
+        todoAt: prev.todoAt || 0
+      }));
+    } catch (e) {}
   })).catch((function() {}));
 }
+
+function lobbySwapTodo() {
+  var tok = "";
+  try {
+    tok = liff.getAccessToken() || "";
+  } catch (e) {}
+  if (!tok) return;
+  fetch(MYORD_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      action: "swapState",
+      token: tok
+    })
+  }).then((function(r) {
+    return r.json();
+  })).then((function(j) {
+    var d = j && j.status === "SUCCESS" && j.data;
+    if (!d) return;
+    swapPaint(d);
+    swapBadge(SWAP_ST ? d.todo : null);
+    try {
+      var c = JSON.parse(localStorage.getItem("we_swap") || "null") || {};
+      c.todo = d.todo || null;
+      c.todoAt = Date.now();
+      localStorage.setItem("we_swap", JSON.stringify(c));
+    } catch (e) {}
+  })).catch((function() {}));
+}
+
+lobbySwap();
 
 var LOBBY_CAMPS = [];
 
@@ -436,6 +515,7 @@ function applyShopState(shop) {
       who.innerHTML = "";
       who.textContent = p.displayName;
       prefetchOrdered(me.uid);
+      lobbySwapTodo();
     }));
   })).catch((function() {
     who.textContent = "";
