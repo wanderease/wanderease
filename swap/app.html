@@ -104,7 +104,9 @@ details summary{cursor:pointer;font-size:13px;color:#6b5d52;font-weight:700;marg
     </div>
   </div>
   <div id="testbar" style="display:none;background:#fff;color:var(--brown);border:1px dashed var(--brown);border-radius:10px;font-size:12.5px;padding:6px 12px;margin:12px 16px 0"></div>
-  <div id="nonote" style="display:none;background:var(--warnbg);color:var(--warn);border:1px solid #f0d9b5;border-radius:10px;font-size:12.5px;padding:8px 12px;margin:12px 16px 0;line-height:1.5">此登記頁面不會有通知功能，請記得要自己回來查看有沒有任何配對或邀請。</div>
+  <div id="nonote" style="display:none;background:var(--warnbg);color:var(--warn);border:1px solid #f0d9b5;border-radius:10px;font-size:12.5px;padding:8px 12px;margin:12px 16px 0;line-height:1.5"></div>
+  <div id="todobar" style="display:none;margin:12px 16px 0"></div>
+  <div id="frbar" style="display:none;margin:12px 16px 0"></div>
   <div class="bd" id="bd"><div class="load">載入中…</div></div>
 </div>
 <div class="mask" id="mask"><div class="dlg" id="dlg"></div></div>
@@ -115,6 +117,8 @@ var LIFF_ID = "2009208139-8lZaYbbd";
 var API = "https://wanderease-api.wanderease-th.workers.dev/";
 var TOKEN = "", UID = "", D = null, T = "reg", FORM = null, BUSY = false;
 var K = new URLSearchParams(location.search).get("k") || "";
+// LINE 通知的按鈕會帶 tab=mine&deal=123：打開直接到那一筆
+var QS = new URLSearchParams(location.search), GO_TAB = QS.get("tab") || "", GO_DEAL = Number(QS.get("deal")) || 0, FIRST = true;
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return "&#" + c.charCodeAt(0) + ";"; }); }
 function col(k){ var c = (D && D.cfg.colors || []).filter(function(x){ return x.k === k; })[0]; return c || { k: k, name: k, hex: "#ccc" }; }
@@ -196,8 +200,30 @@ function setData(d, first){
   tb.textContent = d.cfg.test ? "🔧 管理員測試中：客人看不到這一頁（後台狀態是「關閉」）" : "";
   tb.style.display = d.cfg.test ? "block" : "none";
   if (!d.me || d.me.fresh) T = "reg";
+  else if (FIRST && (GO_TAB === "mine" || d.todo)) T = "mine";   // 有事要你處理 → 直接停在「我的交換」
+  FIRST = false;
   document.getElementById("todo").innerHTML = d.todo ? '<span class="dot">' + d.todo + '</span>' : "";
+  bars();
   render();
+  if (GO_DEAL && T === "mine") { var el = document.getElementById("deal" + GO_DEAL); GO_DEAL = 0; if (el) setTimeout(function(){ el.scrollIntoView({ block: "center" }); el.style.boxShadow = "0 0 0 3px var(--acc)"; }, 50); }
+}
+/* 上方：待辦（有邀請要回、對方按了成交）＋沒加官方 LINE 的提醒 */
+function bars(){
+  var tb = document.getElementById("todobar"), fb = document.getElementById("frbar");
+  var ds = (D && D.deals) || [];
+  var inv = ds.filter(function(x){ return x.st === "pending" && x.role === "b"; });
+  var okw = ds.filter(function(x){ return x.st === "active" && x.theirOk && !x.myOk; });
+  var h = "";
+  if (inv.length) {
+    var left = Math.min.apply(null, inv.map(function(x){ return x.left; }));
+    h += '<div class="box" style="margin:0 0 8px;background:#fdf1e7;border:1px solid #e7c39e;color:#7a3e12;font-size:13.5px;line-height:1.6;display:flex;align-items:center;gap:10px"><div style="flex:1"><b>🔔 你有 ' + inv.length + ' 個邀請等你回覆</b><br>最快的剩 ' + left + ' 小時，沒回會自動失效</div><button class="btn sm" onclick="tab(\'mine\')">去回覆</button></div>';
+  }
+  if (okw.length) h += '<div class="box" style="margin:0 0 8px;background:#eef3fa;border:1px solid var(--want-ln);color:#2d4e74;font-size:13.5px;line-height:1.6;display:flex;align-items:center;gap:10px"><div style="flex:1"><b>🤝 對方已按「成交」</b><br>有 ' + okw.length + ' 筆等你也按成交</div><button class="btn sm" onclick="tab(\'mine\')">去看看</button></div>';
+  tb.innerHTML = h; tb.style.display = h ? "block" : "none";
+  var f = D && D.friend === false && D.me && !D.me.fresh;
+  fb.innerHTML = f ? '<div class="box" style="margin:0;background:#eef6f0;border:1px solid #cfe5d6;color:#2f6b45;font-size:13.5px;line-height:1.6"><b>📲 還沒收到通知？</b><br>加 Wander Ease 官方 LINE 好友，有人邀請你、對方接受或按成交時，才收得到 LINE 通知。' +
+    '<div style="margin-top:8px"><a class="btn sm" style="background:#06c755;border-color:#06c755;text-decoration:none" href="' + esc(D.friendUrl || "https://lin.ee/mty4uxj") + '" target="_blank" rel="noopener">加入好友</a> <span class="hint" style="margin:0 0 0 6px">加完回來重新整理，這塊就會消失</span></div></div>' : "";
+  fb.style.display = f ? "block" : "none";
 }
 function tab(t){
   if (t !== "reg" && (!D.me || D.me.fresh)) { alertBox("請先完成登記"); return; }
@@ -213,7 +239,7 @@ function render(){
 function form(){
   if (FORM) return FORM;
   var m = D.me || {};
-  FORM = { have: Object.assign({}, m.have || {}), want: Object.assign({}, m.want || {}), nick: m.nick || "", ig: m.ig || "", th: m.th || "", line: m.line || "", only_buyer: !!m.only_buyer, notify: m.notify !== false, agree: !m.fresh };
+  FORM = { have: Object.assign({}, m.have || {}), want: Object.assign({}, m.want || {}), nick: m.nick || "", ig: m.ig || "", th: m.th || "", line: m.line || "", only_buyer: !!m.only_buyer, agree: !m.fresh };
   return FORM;
 }
 function sum(o){ var n = 0; Object.keys(o).forEach(function(k){ n += Number(o[k]) || 0; }); return n; }
@@ -241,8 +267,6 @@ function regHtml(){
   h += '<div class="box info"><div class="boxh"><span class="badge">暱稱</span><span class="boxt">清單上別人看到的名字</span></div>' + fld("", "nick", "最多 12 個字") + '</div>';
   h += '<div class="box info"><label class="chk" style="margin:0"><input type="checkbox" ' + (F.only_buyer ? "checked" : "") + ' onchange="FORM.only_buyer=this.checked">' +
     '<span>只接受在Wander Ease購買過商品的人邀請<br><span class="hint" style="margin:0">勾了之後，沒有購買紀錄的人在清單上看不到你，也不能邀請你；你自己還是可以邀請任何人。</span></span></label></div>';
-  h += '<div class="box info"><label class="chk" style="margin:0"><input type="checkbox" ' + (F.notify ? "checked" : "") + ' onchange="FORM.notify=this.checked">' +
-    '<span>有新的配對時，用 LINE 提醒我<br><span class="hint" style="margin:0">同一組配對只會提醒一次，不會重複通知。要先加 Wander Ease 官方 LINE 好友才收得到。</span></span></label></div>';
   h += rulesHtml();
   if (fresh) h += '<label class="chk"><input type="checkbox" ' + (F.agree ? "checked" : "") + ' onchange="FORM.agree=this.checked"><span>我已閱讀並同意上面的規則</span></label>';
   h += '<div id="regErr"></div><button class="btn block" onclick="save()">' + (fresh ? "送出登記" : "儲存") + '</button>';
@@ -266,7 +290,7 @@ function st(w, k, d){
 async function save(){
   var F = form(), e = document.getElementById("regErr");
   if ((!D.me || D.me.fresh) && !F.agree) { e.innerHTML = '<div class="err">請先勾選「我已閱讀並同意上面的規則」</div>'; return; }
-  await act({ op: "save", have: F.have, want: F.want, nick: F.nick, ig: F.ig, th: F.th, line: F.line, only_buyer: F.only_buyer ? "1" : "0", notify: F.notify ? "1" : "0" }, function(){
+  await act({ op: "save", have: F.have, want: F.want, nick: F.nick, ig: F.ig, th: F.th, line: F.line, only_buyer: F.only_buyer ? "1" : "0" }, function(){
     FORM = null; alertBox("已儲存登記" + (D.cfg.state === "open" ? "，可以到「找人交換」看看配對" : "。目前只開放登記，開放交換後會在 LINE 群組公告"));
   }, e);
 }
@@ -319,13 +343,16 @@ function invRender(){
   h += '<div class="who"><b>' + esc(p.nick) + '</b>' + buyerTag(p.buyer, p.pend) + '<br>成交 ' + p.done + ' 次 · 最近上線：' + esc(p.seen) + '</div>';
   if (!p.buyer && p.pend) h += '<div class="warn">正在確認對方的購買紀錄，通常幾分鐘內就會更新；建議先確認對方帳號。</div>';
   else if (!p.buyer) h += '<div class="warn">我們沒有對方的購買紀錄，無法確認身分；建議先確認對方帳號，或約面交。</div>';
+  if (p.seenAt && Date.now() - p.seenAt > 3 * 864e5) h += '<div class="warn">⚠️ 對方已經 ' + Math.floor((Date.now() - p.seenAt) / 864e5) + ' 天沒上線，可能不會在 ' + D.lim.reply + ' 小時內回覆。要不要先邀請最近有上線的人？</div>';
   if (!theyWant) h += '<div class="warn">對方沒有登記想要 ' + esc(col(I.give).name) + '，可能會婉拒。</div>';
-  h += '<div class="hint">送出後要等對方接受，才會互相看到聯絡方式。對方 ' + D.lim.reply + ' 小時內沒回就自動失效。<br>購買紀錄只代表有沒有在Wander Ease買過，不代表擔保。</div>' +
+  h += '<div class="hint">送出後要等對方接受，才會互相看到聯絡方式。對方有加官方 LINE 的話會收到通知；' + D.lim.reply + ' 小時內沒回就自動失效，到時候也會通知你。<br>購買紀錄只代表有沒有在Wander Ease買過，不代表擔保。</div>' +
     '<div id="dErr"></div><div class="dlgb"><button class="btn ol" onclick="dlgClose()">取消</button><button class="btn" onclick="inviteSend()">送出邀請</button></div>';
   dlg(h);
 }
 async function inviteSend(){
-  await act({ op: "invite", pid: INV.x.pid, give: INV.give, get: INV.get }, function(){ dlgClose(); T = "mine"; render(); alertBox("邀請已送出，等對方回覆。對方不會收到通知，要等他回來這一頁才看得到。"); }, document.getElementById("dErr"));
+  await act({ op: "invite", pid: INV.x.pid, give: INV.give, get: INV.get }, function(j){ dlgClose(); T = "mine"; render();
+    var nf = j && j.data && j.data.sentTo && j.data.sentTo.friend === false;
+    alertBox("邀請已送出，等對方回覆。" + (nf ? "對方沒有加 Wander Ease 官方 LINE，收不到通知，要等他回來這一頁才看得到；可以的話也邀請看看其他人。" : "對方有加官方 LINE 的話會收到通知；") + D.lim.reply + " 小時內沒回覆會自動失效，到時候也會通知你。"); }, document.getElementById("dErr"));
 }
 
 /* ───────── 我的交換 ───────── */
@@ -357,7 +384,7 @@ function dealHtml(d){
   var o = d.other, tagH = o.buyer === undefined ? "" : buyerTag(o.buyer, o.pend);
   var trade = d.st === "pending" && d.role === "b" ? '想用 ' + cn(d.theirs) + ' 換你的 ' + cn(d.mine)
     : '我的 ' + cn(d.mine) + (d.st === "pending" ? " → " : " ⇄ ") + '他的 ' + cn(d.theirs);
-  var h = '<div class="card' + (d.st === "pending" && d.role === "b" ? " best" : d.st === "active" ? " act" : "") + '"><div><span class="nm">' + esc(o.nick) + '</span>' + tagH + '</div>' +
+  var h = '<div id="deal' + d.id + '" class="card' + (d.st === "pending" && d.role === "b" ? " best" : d.st === "active" ? " act" : "") + '"><div><span class="nm">' + esc(o.nick) + '</span>' + tagH + '</div>' +
     '<div class="meta">成交 ' + o.done + ' 次</div><div class="tr">' + trade + '</div>';
   var f = "";
   if (d.st === "pending" && d.role === "b") {
@@ -448,7 +475,7 @@ async function act(extra, onOk, errEl){
     var j = await api("swapAct", extra);
     if (j.status !== "SUCCESS") { if (errEl) errEl.innerHTML = '<div class="err">' + esc(j.message || "失敗了，請再試一次") + '</div>'; else alertBox(j.message); return; }
     var keep = T; setData(j.data); T = keep; render();
-    if (onOk) onOk();
+    if (onOk) onOk(j);
   } catch (e) { if (errEl) errEl.innerHTML = '<div class="err">連線失敗，請再試一次</div>'; }
   finally { BUSY = false; off.forEach(function(b){ b.disabled = false; }); }
 }
