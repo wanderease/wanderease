@@ -775,7 +775,7 @@ function feConfirm(message, opts) {
     const bg = document.createElement("div");
     bg.className = "wl-modal-bg";
     bg.style.zIndex = 3e3;
-    bg.innerHTML = `\n          <div class="wl-modal-card" style="max-width:380px;">\n            <div class="wl-modal-head" style="background:${headBg};color:#fff;">${escHTML(title)}</div>\n            <div class="wl-modal-body" style="white-space:pre-wrap;">${escHTML(message)}</div>\n            <div class="wl-modal-actions">\n              <button class="wl-modal-btn wl-modal-btn-secondary" data-act="cancel">${escHTML(cancelText)}</button>\n              <button class="wl-modal-btn" data-act="ok" style="background:${okBg};color:#fff;">${escHTML(okText)}</button>\n            </div>\n          </div>`;
+    bg.innerHTML = `\n          <div class="wl-modal-card" style="max-width:380px;">\n            <div class="wl-modal-head" style="background:${headBg};color:#fff;">${escHTML(title)}</div>\n            <div class="wl-modal-body" style="white-space:pre-wrap;">${opts.emph ? escHTML(message).split(escHTML(opts.emph)).join('<b style="color:#b45309;">' + escHTML(opts.emph) + "</b>") : escHTML(message)}</div>\n            <div class="wl-modal-actions">\n              <button class="wl-modal-btn wl-modal-btn-secondary" data-act="cancel">${escHTML(cancelText)}</button>\n              <button class="wl-modal-btn" data-act="ok" style="background:${okBg};color:#fff;">${escHTML(okText)}</button>\n            </div>\n          </div>`;
     bg.querySelector('[data-act="cancel"]').onclick = function() {
       bg.remove();
       resolve(false);
@@ -2831,11 +2831,13 @@ window.feSubmitShip = async function(choice, _btn) {
     const _myBoxN = Math.max(_bcMyship, _bcManual, _bcAdmin, 1);
     console.log("[賣貨便分箱警示] boxCount.myship=" + _bcMyship + " manualBoxes=" + _bcManual + " adminBoxes=" + _bcAdmin + " → 最終=" + _myBoxN);
     if (_myBoxN > 1) {
-      const _goOn = await feConfirm("您的包裹需分成 " + _myBoxN + " 箱寄出。\n\n若您在賣貨便建立的名稱有 2 個以上，代表要分箱出貨，請務必分開下單，每一箱各建立一筆訂單。\n\n確認了解後，即可前往下單。", {
+      const _restBox = _myBoxN > 2 ? "第 2～" + _myBoxN + " 箱" : "第 2 箱";
+      const _goOn = await feConfirm("您的包裹需分成 " + _myBoxN + " 箱寄出。\n\n若您在賣貨便建立的名稱有 2 個以上，代表要分箱出貨，請務必分開下單，每一箱各建立一筆訂單。\n\n只有下單 1 筆的話，" + _restBox + "無法寄出，所以一定要分開下單。\n\n確認了解後，即可前往下單。", {
         type: "warning",
         title: "⚠️ 請注意分箱",
         okText: "我了解，前往下單",
-        cancelText: "返回"
+        cancelText: "返回",
+        emph: "只有下單 1 筆的話，" + _restBox + "無法寄出，所以一定要分開下單。"
       });
       if (!_goOn) return;
     }
